@@ -1,6 +1,9 @@
 package ByteBuilders.Entidad;
 
+import com.google.gson.annotations.SerializedName;
+
 public class Categoria {
+    @SerializedName(value = "categoriaID", alternate = {"categoriaId"})
     private int categoriaID;
     private String nombreCategoria;
     private String descripcion;

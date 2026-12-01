@@ -1,0 +1,333 @@
+25-Nov-2026 00:08:44.095 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Nombre de la versión del servidor: Apache Tomcat/9.0.124
+25-Nov-2026 00:08:44.186 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Server built:                      Nov 9 2026 20:35:38 UTC
+25-Nov-2026 00:08:44.187 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Número de versión de servidor:     9.0.124.0
+25-Nov-2026 00:08:44.188 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log OS Name:                           Windows 10
+25-Nov-2026 00:08:44.188 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Versión de Systema Operativo:      10.0
+25-Nov-2026 00:08:44.188 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Arquitectura:                      amd64
+25-Nov-2026 00:08:44.188 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Java Home:                         C:\Program Files\Java\jdk-20
+25-Nov-2026 00:08:44.189 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log JVM Version:                       20.0.2+9-78
+25-Nov-2026 00:08:44.189 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Vededor JVM:                       Oracle Corporation
+25-Nov-2026 00:08:44.190 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log CATALINA_BASE:                     C:\Users\Isra\Documents\GitHub\RefresqueriaVicoWeb\RefresqueriaVicoGestion
+25-Nov-2026 00:08:44.190 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log CATALINA_HOME:                     C:\Users\Isra\Documents\apache-tomcat-9.0.124\apache-tomcat-9.0.124
+25-Nov-2026 00:08:44.221 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument:             --add-opens=java.base/java.lang=ALL-UNNAMED
+25-Nov-2026 00:08:44.222 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument:             --add-opens=java.base/java.io=ALL-UNNAMED
+25-Nov-2026 00:08:44.223 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument:             --add-opens=java.base/java.util=ALL-UNNAMED
+25-Nov-2026 00:08:44.223 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument:             --add-opens=java.base/java.util.concurrent=ALL-UNNAMED
+25-Nov-2026 00:08:44.224 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument:             --add-opens=java.rmi/sun.rmi.transport=ALL-UNNAMED
+25-Nov-2026 00:08:44.225 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument:             -Dcatalina.home=C:\Users\Isra\Documents\apache-tomcat-9.0.124\apache-tomcat-9.0.124
+25-Nov-2026 00:08:44.226 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument:             -Dcatalina.base=C:\Users\Isra\Documents\GitHub\RefresqueriaVicoWeb\RefresqueriaVicoGestion
+25-Nov-2026 00:08:44.228 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument:             -Djava.io.tmpdir=C:\Users\Isra\Documents\GitHub\RefresqueriaVicoWeb\RefresqueriaVicoGestion\temp
+25-Nov-2026 00:08:44.229 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument:             -Djava.util.logging.config.file=C:\Users\Isra\Documents\GitHub\RefresqueriaVicoWeb\RefresqueriaVicoGestion\conf\logging.properties
+25-Nov-2026 00:08:44.230 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument:             -Djava.util.logging.manager=org.apache.juli.ClassLoaderLogManager
+25-Nov-2026 00:08:44.230 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument:             -javaagent:C:\Program Files\JetBrains\IntelliJ IDEA 2026.3\plugins\java\lib\idea_rt.jar=57491
+25-Nov-2026 00:08:44.230 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument:             -Dfile.encoding=UTF-8
+25-Nov-2026 00:08:44.231 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument:             -Dsun.stdout.encoding=UTF-8
+25-Nov-2026 00:08:44.233 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument:             -Dsun.stderr.encoding=UTF-8
+25-Nov-2026 00:08:44.253 INFO [main] org.apache.catalina.core.AprLifecycleListener.lifecycleEvent Cargada la biblioteca nativa APR de Apache Tomcat [1.3.10] con la versión APR [1.7.6].
+25-Nov-2026 00:08:44.254 INFO [main] org.apache.catalina.core.AprLifecycleListener.lifecycleEvent Capacidades APR: IPv6 [true], enviar fichero [true], aceptar filtros [false], aleatorio [true], UDS [true].
+25-Nov-2026 00:08:44.254 INFO [main] org.apache.catalina.core.AprLifecycleListener.lifecycleEvent APR/OpenSSL configuration: useAprConnector [false], useOpenSSL [true]
+25-Nov-2026 00:08:44.301 INFO [main] org.apache.catalina.core.AprLifecycleListener.initializeSSL OpenSSL inicializado correctamente [OpenSSL 3.5.9 29 Sep 2026]
+25-Nov-2026 00:08:46.015 INFO [main] org.apache.coyote.AbstractProtocol.init Inicializando el manejador de protocolo ["http-nio-8080"]
+
+25-Nov-2026 00:08:46.207 INFO [main] org.apache.catalina.startup.Catalina.load Server initialization in [3354] milliseconds
+25-Nov-2026 00:08:46.420 INFO [main] org.apache.catalina.core.StandardService.startInternal Arrancando servicio [Catalina]
+25-Nov-2026 00:08:46.421 INFO [main] org.apache.catalina.core.StandardEngine.startInternal Starting Servlet engine: [Apache Tomcat/9.0.124]
+25-Nov-2026 00:08:46.454 INFO [main] org.apache.catalina.startup.HostConfig.deployDescriptor Desplieque del descriptor de configuración [C:\Users\Isra\Documents\GitHub\RefresqueriaVicoWeb\RefresqueriaVicoGestion\conf\Catalina\localhost\ROOT.xml]
+25-Nov-2026 00:09:03.121 INFO [main] org.apache.jasper.servlet.TldScanner.scanJars Al menos un JAR, que se ha explorado buscando TLDs, aún no contenía TLDs. Activar historial de depuración para este historiador para una completa lista de los JARs que fueron explorados y de los que nos se halló TLDs. Saltarse JARs no necesarios durante la exploración puede dar lugar a una mejora de tiempo significativa en el arranque y compilación de JSP .
+25-Nov-2026 00:09:03.339 WARNING [main] org.apache.catalina.util.SessionIdGeneratorBase.createSecureRandom Creation of SecureRandom instance for session ID generation using [SHA1PRNG] took [137] milliseconds.
+25-Nov-2026 00:09:03.462 INFO [main] org.apache.catalina.startup.HostConfig.deployDescriptor Deployment of deployment descriptor [C:\Users\Isra\Documents\GitHub\RefresqueriaVicoWeb\RefresqueriaVicoGestion\conf\Catalina\localhost\ROOT.xml] has finished in [17.009] ms
+25-Nov-2026 00:09:03.476 INFO [main] org.apache.coyote.AbstractProtocol.start Starting ProtocolHandler ["http-nio-8080"]
+25-Nov-2026 00:09:03.685 INFO [main] org.apache.catalina.startup.Catalina.start Server startup in [17473] milliseconds
+25-Nov-2026 00:13:49.344 INFO [Thread-1] org.apache.coyote.AbstractProtocol.pause Pausing ProtocolHandler ["http-nio-8080"]
+25-Nov-2026 00:13:49.505 INFO [Thread-1] org.apache.catalina.core.StandardService.stopInternal Parando servicio [Catalina]
+25-Nov-2026 00:13:49.524 WARNING [Thread-1] org.apache.catalina.loader.WebappClassLoaderBase.clearReferencesJdbc La aplicación web [ROOT] registró el conductor JDBC [com.mysql.cj.jdbc.Driver] pero falló al anular el registro mientras la aplicación web estaba parada. Para prevenir un fallo de memoria, se ha anulado el registro del conductor JDBC por la fuerza.
+25-Nov-2026 00:13:49.529 WARNING [Thread-1] org.apache.catalina.loader.WebappClassLoaderBase.clearReferencesThreads The web application [ROOT] appears to have started a thread named [mysql-cj-abandoned-connection-cleanup] but has failed to stop it. This is very likely to create a memory leak. Stack trace of thread: 
+ java.base/jdk.internal.misc.Unsafe.park(Native Method)
+ java.base/java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:269)
+ java.base/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:1847)
+ java.base/java.lang.ref.ReferenceQueue.await(ReferenceQueue.java:71)
+ java.base/java.lang.ref.ReferenceQueue.remove0(ReferenceQueue.java:143)
+ java.base/java.lang.ref.ReferenceQueue.remove(ReferenceQueue.java:218)
+ com.mysql.cj.jdbc.AbandonedConnectionCleanupThread.run(AbandonedConnectionCleanupThread.java:93)
+ java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+ java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+ java.base/java.lang.Thread.run(Thread.java:1623)
+25-Nov-2026 00:13:49.556 INFO [Thread-1] org.apache.coyote.AbstractProtocol.stop Stopping ProtocolHandler ["http-nio-8080"]
+25-Nov-2026 00:13:49.576 INFO [Thread-1] org.apache.coyote.AbstractProtocol.destroy Destroying ProtocolHandler ["http-nio-8080"]
+25-Nov-2026 00:20:05.208 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Nombre de la versión del servidor: Apache Tomcat/9.0.124
+25-Nov-2026 00:20:05.219 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Server built:                      Nov 9 2026 20:35:38 UTC
+25-Nov-2026 00:20:05.220 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Número de versión de servidor:     9.0.124.0
+25-Nov-2026 00:20:05.220 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log OS Name:                           Windows 10
+25-Nov-2026 00:20:05.221 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Versión de Systema Operativo:      10.0
+25-Nov-2026 00:20:05.221 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Arquitectura:                      amd64
+25-Nov-2026 00:20:05.223 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Java Home:                         C:\Program Files\Java\jdk-20
+25-Nov-2026 00:20:05.224 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log JVM Version:                       20.0.2+9-78
+25-Nov-2026 00:20:05.224 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Vededor JVM:                       Oracle Corporation
+25-Nov-2026 00:20:05.225 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log CATALINA_BASE:                     C:\Users\Isra\Documents\GitHub\RefresqueriaVicoWeb\RefresqueriaVicoGestion
+25-Nov-2026 00:20:05.225 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log CATALINA_HOME:                     C:\Users\Isra\Documents\apache-tomcat-9.0.124\apache-tomcat-9.0.124
+25-Nov-2026 00:20:05.267 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument:             --add-opens=java.base/java.lang=ALL-UNNAMED
+25-Nov-2026 00:20:05.269 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument:             --add-opens=java.base/java.io=ALL-UNNAMED
+25-Nov-2026 00:20:05.269 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument:             --add-opens=java.base/java.util=ALL-UNNAMED
+25-Nov-2026 00:20:05.270 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument:             --add-opens=java.base/java.util.concurrent=ALL-UNNAMED
+25-Nov-2026 00:20:05.271 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument:             --add-opens=java.rmi/sun.rmi.transport=ALL-UNNAMED
+25-Nov-2026 00:20:05.271 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument:             -Dcatalina.home=C:\Users\Isra\Documents\apache-tomcat-9.0.124\apache-tomcat-9.0.124
+25-Nov-2026 00:20:05.272 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument:             -Dcatalina.base=C:\Users\Isra\Documents\GitHub\RefresqueriaVicoWeb\RefresqueriaVicoGestion
+25-Nov-2026 00:20:05.274 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument:             -Djava.io.tmpdir=C:\Users\Isra\Documents\GitHub\RefresqueriaVicoWeb\RefresqueriaVicoGestion\temp
+25-Nov-2026 00:20:05.277 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument:             -Djava.util.logging.config.file=C:\Users\Isra\Documents\GitHub\RefresqueriaVicoWeb\RefresqueriaVicoGestion\conf\logging.properties
+25-Nov-2026 00:20:05.277 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument:             -Djava.util.logging.manager=org.apache.juli.ClassLoaderLogManager
+25-Nov-2026 00:20:05.278 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument:             -javaagent:C:\Program Files\JetBrains\IntelliJ IDEA 2026.3\plugins\java\lib\idea_rt.jar=57570
+25-Nov-2026 00:20:05.278 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument:             -Dfile.encoding=UTF-8
+25-Nov-2026 00:20:05.278 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument:             -Dsun.stdout.encoding=UTF-8
+25-Nov-2026 00:20:05.279 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument:             -Dsun.stderr.encoding=UTF-8
+25-Nov-2026 00:20:05.292 INFO [main] org.apache.catalina.core.AprLifecycleListener.lifecycleEvent Cargada la biblioteca nativa APR de Apache Tomcat [1.3.10] con la versión APR [1.7.6].
+25-Nov-2026 00:20:05.292 INFO [main] org.apache.catalina.core.AprLifecycleListener.lifecycleEvent Capacidades APR: IPv6 [true], enviar fichero [true], aceptar filtros [false], aleatorio [true], UDS [true].
+25-Nov-2026 00:20:05.292 INFO [main] org.apache.catalina.core.AprLifecycleListener.lifecycleEvent APR/OpenSSL configuration: useAprConnector [false], useOpenSSL [true]
+25-Nov-2026 00:20:05.310 INFO [main] org.apache.catalina.core.AprLifecycleListener.initializeSSL OpenSSL inicializado correctamente [OpenSSL 3.5.9 29 Sep 2026]
+25-Nov-2026 00:20:06.461 INFO [main] org.apache.coyote.AbstractProtocol.init Inicializando el manejador de protocolo ["http-nio-8080"]
+
+25-Nov-2026 00:20:06.547 INFO [main] org.apache.catalina.startup.Catalina.load Server initialization in [2115] milliseconds
+25-Nov-2026 00:20:06.707 INFO [main] org.apache.catalina.core.StandardService.startInternal Arrancando servicio [Catalina]
+25-Nov-2026 00:20:06.708 INFO [main] org.apache.catalina.core.StandardEngine.startInternal Starting Servlet engine: [Apache Tomcat/9.0.124]
+25-Nov-2026 00:20:06.740 INFO [main] org.apache.catalina.startup.HostConfig.deployDescriptor Desplieque del descriptor de configuración [C:\Users\Isra\Documents\GitHub\RefresqueriaVicoWeb\RefresqueriaVicoGestion\conf\Catalina\localhost\ROOT.xml]
+25-Nov-2026 00:20:19.224 INFO [main] org.apache.jasper.servlet.TldScanner.scanJars Al menos un JAR, que se ha explorado buscando TLDs, aún no contenía TLDs. Activar historial de depuración para este historiador para una completa lista de los JARs que fueron explorados y de los que nos se halló TLDs. Saltarse JARs no necesarios durante la exploración puede dar lugar a una mejora de tiempo significativa en el arranque y compilación de JSP .
+25-Nov-2026 00:20:19.397 WARNING [main] org.apache.catalina.util.SessionIdGeneratorBase.createSecureRandom Creation of SecureRandom instance for session ID generation using [SHA1PRNG] took [115] milliseconds.
+25-Nov-2026 00:20:19.506 INFO [main] org.apache.catalina.startup.HostConfig.deployDescriptor Deployment of deployment descriptor [C:\Users\Isra\Documents\GitHub\RefresqueriaVicoWeb\RefresqueriaVicoGestion\conf\Catalina\localhost\ROOT.xml] has finished in [12.765] ms
+25-Nov-2026 00:20:19.520 INFO [main] org.apache.coyote.AbstractProtocol.start Starting ProtocolHandler ["http-nio-8080"]
+25-Nov-2026 00:20:19.659 INFO [main] org.apache.catalina.startup.Catalina.start Server startup in [13104] milliseconds
+25-Nov-2026 00:27:53.953 INFO [Thread-1] org.apache.coyote.AbstractProtocol.pause Pausing ProtocolHandler ["http-nio-8080"]
+25-Nov-2026 00:27:54.042 INFO [Thread-1] org.apache.catalina.core.StandardService.stopInternal Parando servicio [Catalina]
+25-Nov-2026 00:27:54.065 WARNING [Thread-1] org.apache.catalina.loader.WebappClassLoaderBase.clearReferencesJdbc La aplicación web [ROOT] registró el conductor JDBC [com.mysql.cj.jdbc.Driver] pero falló al anular el registro mientras la aplicación web estaba parada. Para prevenir un fallo de memoria, se ha anulado el registro del conductor JDBC por la fuerza.
+25-Nov-2026 00:27:54.068 WARNING [Thread-1] org.apache.catalina.loader.WebappClassLoaderBase.clearReferencesThreads The web application [ROOT] appears to have started a thread named [mysql-cj-abandoned-connection-cleanup] but has failed to stop it. This is very likely to create a memory leak. Stack trace of thread: 
+ java.base/jdk.internal.misc.Unsafe.park(Native Method)
+ java.base/java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:269)
+ java.base/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:1847)
+ java.base/java.lang.ref.ReferenceQueue.await(ReferenceQueue.java:71)
+ java.base/java.lang.ref.ReferenceQueue.remove0(ReferenceQueue.java:143)
+ java.base/java.lang.ref.ReferenceQueue.remove(ReferenceQueue.java:218)
+ com.mysql.cj.jdbc.AbandonedConnectionCleanupThread.run(AbandonedConnectionCleanupThread.java:93)
+ java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+ java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+ java.base/java.lang.Thread.run(Thread.java:1623)
+25-Nov-2026 00:27:54.082 INFO [Thread-1] org.apache.coyote.AbstractProtocol.stop Stopping ProtocolHandler ["http-nio-8080"]
+25-Nov-2026 00:27:54.096 INFO [Thread-1] org.apache.coyote.AbstractProtocol.destroy Destroying ProtocolHandler ["http-nio-8080"]
+25-Nov-2026 00:32:39.503 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Nombre de la versión del servidor: Apache Tomcat/9.0.124
+25-Nov-2026 00:32:39.514 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Server built:                      Nov 9 2026 20:35:38 UTC
+25-Nov-2026 00:32:39.514 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Número de versión de servidor:     9.0.124.0
+25-Nov-2026 00:32:39.516 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log OS Name:                           Windows 10
+25-Nov-2026 00:32:39.516 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Versión de Systema Operativo:      10.0
+25-Nov-2026 00:32:39.517 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Arquitectura:                      amd64
+25-Nov-2026 00:32:39.518 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Java Home:                         C:\Program Files\Java\jdk-20
+25-Nov-2026 00:32:39.518 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log JVM Version:                       20.0.2+9-78
+25-Nov-2026 00:32:39.519 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Vededor JVM:                       Oracle Corporation
+25-Nov-2026 00:32:39.519 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log CATALINA_BASE:                     C:\Users\Isra\Documents\GitHub\RefresqueriaVicoWeb\RefresqueriaVicoGestion
+25-Nov-2026 00:32:39.519 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log CATALINA_HOME:                     C:\Users\Isra\Documents\apache-tomcat-9.0.124\apache-tomcat-9.0.124
+25-Nov-2026 00:32:39.544 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument:             --add-opens=java.base/java.lang=ALL-UNNAMED
+25-Nov-2026 00:32:39.545 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument:             --add-opens=java.base/java.io=ALL-UNNAMED
+25-Nov-2026 00:32:39.545 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument:             --add-opens=java.base/java.util=ALL-UNNAMED
+25-Nov-2026 00:32:39.545 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument:             --add-opens=java.base/java.util.concurrent=ALL-UNNAMED
+25-Nov-2026 00:32:39.545 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument:             --add-opens=java.rmi/sun.rmi.transport=ALL-UNNAMED
+25-Nov-2026 00:32:39.546 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument:             -Dcatalina.home=C:\Users\Isra\Documents\apache-tomcat-9.0.124\apache-tomcat-9.0.124
+25-Nov-2026 00:32:39.546 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument:             -Dcatalina.base=C:\Users\Isra\Documents\GitHub\RefresqueriaVicoWeb\RefresqueriaVicoGestion
+25-Nov-2026 00:32:39.546 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument:             -Djava.io.tmpdir=C:\Users\Isra\Documents\GitHub\RefresqueriaVicoWeb\RefresqueriaVicoGestion\temp
+25-Nov-2026 00:32:39.547 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument:             -Djava.util.logging.config.file=C:\Users\Isra\Documents\GitHub\RefresqueriaVicoWeb\RefresqueriaVicoGestion\conf\logging.properties
+25-Nov-2026 00:32:39.547 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument:             -Djava.util.logging.manager=org.apache.juli.ClassLoaderLogManager
+25-Nov-2026 00:32:39.548 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument:             -javaagent:C:\Program Files\JetBrains\IntelliJ IDEA 2026.3\plugins\java\lib\idea_rt.jar=57634
+25-Nov-2026 00:32:39.548 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument:             -Dfile.encoding=UTF-8
+25-Nov-2026 00:32:39.548 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument:             -Dsun.stdout.encoding=UTF-8
+25-Nov-2026 00:32:39.549 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument:             -Dsun.stderr.encoding=UTF-8
+25-Nov-2026 00:32:39.560 INFO [main] org.apache.catalina.core.AprLifecycleListener.lifecycleEvent Cargada la biblioteca nativa APR de Apache Tomcat [1.3.10] con la versión APR [1.7.6].
+25-Nov-2026 00:32:39.560 INFO [main] org.apache.catalina.core.AprLifecycleListener.lifecycleEvent Capacidades APR: IPv6 [true], enviar fichero [true], aceptar filtros [false], aleatorio [true], UDS [true].
+25-Nov-2026 00:32:39.560 INFO [main] org.apache.catalina.core.AprLifecycleListener.lifecycleEvent APR/OpenSSL configuration: useAprConnector [false], useOpenSSL [true]
+25-Nov-2026 00:32:39.572 INFO [main] org.apache.catalina.core.AprLifecycleListener.initializeSSL OpenSSL inicializado correctamente [OpenSSL 3.5.9 29 Sep 2026]
+25-Nov-2026 00:32:40.393 INFO [main] org.apache.coyote.AbstractProtocol.init Inicializando el manejador de protocolo ["http-nio-8080"]
+
+25-Nov-2026 00:32:40.440 INFO [main] org.apache.catalina.startup.Catalina.load Server initialization in [1615] milliseconds
+25-Nov-2026 00:32:40.572 INFO [main] org.apache.catalina.core.StandardService.startInternal Arrancando servicio [Catalina]
+25-Nov-2026 00:32:40.573 INFO [main] org.apache.catalina.core.StandardEngine.startInternal Starting Servlet engine: [Apache Tomcat/9.0.124]
+25-Nov-2026 00:32:40.600 INFO [main] org.apache.catalina.startup.HostConfig.deployDescriptor Desplieque del descriptor de configuración [C:\Users\Isra\Documents\GitHub\RefresqueriaVicoWeb\RefresqueriaVicoGestion\conf\Catalina\localhost\ROOT.xml]
+25-Nov-2026 00:32:52.157 INFO [main] org.apache.jasper.servlet.TldScanner.scanJars Al menos un JAR, que se ha explorado buscando TLDs, aún no contenía TLDs. Activar historial de depuración para este historiador para una completa lista de los JARs que fueron explorados y de los que nos se halló TLDs. Saltarse JARs no necesarios durante la exploración puede dar lugar a una mejora de tiempo significativa en el arranque y compilación de JSP .
+25-Nov-2026 00:32:52.364 INFO [main] org.apache.catalina.startup.HostConfig.deployDescriptor Deployment of deployment descriptor [C:\Users\Isra\Documents\GitHub\RefresqueriaVicoWeb\RefresqueriaVicoGestion\conf\Catalina\localhost\ROOT.xml] has finished in [11.757] ms
+25-Nov-2026 00:32:52.375 INFO [main] org.apache.coyote.AbstractProtocol.start Starting ProtocolHandler ["http-nio-8080"]
+25-Nov-2026 00:32:52.483 INFO [main] org.apache.catalina.startup.Catalina.start Server startup in [12040] milliseconds
+25-Nov-2026 00:34:08.432 INFO [Thread-1] org.apache.coyote.AbstractProtocol.pause Pausing ProtocolHandler ["http-nio-8080"]
+25-Nov-2026 00:34:08.574 INFO [Thread-1] org.apache.catalina.core.StandardService.stopInternal Parando servicio [Catalina]
+25-Nov-2026 00:34:08.634 WARNING [Thread-1] org.apache.catalina.loader.WebappClassLoaderBase.clearReferencesJdbc La aplicación web [ROOT] registró el conductor JDBC [com.mysql.cj.jdbc.Driver] pero falló al anular el registro mientras la aplicación web estaba parada. Para prevenir un fallo de memoria, se ha anulado el registro del conductor JDBC por la fuerza.
+25-Nov-2026 00:34:08.644 WARNING [Thread-1] org.apache.catalina.loader.WebappClassLoaderBase.clearReferencesThreads The web application [ROOT] appears to have started a thread named [mysql-cj-abandoned-connection-cleanup] but has failed to stop it. This is very likely to create a memory leak. Stack trace of thread: 
+ java.base/jdk.internal.misc.Unsafe.park(Native Method)
+ java.base/java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:269)
+ java.base/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:1847)
+ java.base/java.lang.ref.ReferenceQueue.await(ReferenceQueue.java:71)
+ java.base/java.lang.ref.ReferenceQueue.remove0(ReferenceQueue.java:143)
+ java.base/java.lang.ref.ReferenceQueue.remove(ReferenceQueue.java:218)
+ com.mysql.cj.jdbc.AbandonedConnectionCleanupThread.run(AbandonedConnectionCleanupThread.java:93)
+ java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+ java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+ java.base/java.lang.Thread.run(Thread.java:1623)
+25-Nov-2026 00:34:08.666 INFO [Thread-1] org.apache.coyote.AbstractProtocol.stop Stopping ProtocolHandler ["http-nio-8080"]
+25-Nov-2026 00:34:08.686 INFO [Thread-1] org.apache.coyote.AbstractProtocol.destroy Destroying ProtocolHandler ["http-nio-8080"]
+25-Nov-2026 00:39:41.564 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Nombre de la versión del servidor: Apache Tomcat/9.0.124
+25-Nov-2026 00:39:41.572 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Server built:                      Nov 9 2026 20:35:38 UTC
+25-Nov-2026 00:39:41.573 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Número de versión de servidor:     9.0.124.0
+25-Nov-2026 00:39:41.574 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log OS Name:                           Windows 10
+25-Nov-2026 00:39:41.574 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Versión de Systema Operativo:      10.0
+25-Nov-2026 00:39:41.574 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Arquitectura:                      amd64
+25-Nov-2026 00:39:41.574 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Java Home:                         C:\Program Files\Java\jdk-20
+25-Nov-2026 00:39:41.575 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log JVM Version:                       20.0.2+9-78
+25-Nov-2026 00:39:41.575 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Vededor JVM:                       Oracle Corporation
+25-Nov-2026 00:39:41.576 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log CATALINA_BASE:                     C:\Users\Isra\Documents\GitHub\RefresqueriaVicoWeb\RefresqueriaVicoGestion
+25-Nov-2026 00:39:41.576 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log CATALINA_HOME:                     C:\Users\Isra\Documents\apache-tomcat-9.0.124\apache-tomcat-9.0.124
+25-Nov-2026 00:39:41.597 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument:             --add-opens=java.base/java.lang=ALL-UNNAMED
+25-Nov-2026 00:39:41.598 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument:             --add-opens=java.base/java.io=ALL-UNNAMED
+25-Nov-2026 00:39:41.598 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument:             --add-opens=java.base/java.util=ALL-UNNAMED
+25-Nov-2026 00:39:41.598 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument:             --add-opens=java.base/java.util.concurrent=ALL-UNNAMED
+25-Nov-2026 00:39:41.599 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument:             --add-opens=java.rmi/sun.rmi.transport=ALL-UNNAMED
+25-Nov-2026 00:39:41.599 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument:             -Dcatalina.home=C:\Users\Isra\Documents\apache-tomcat-9.0.124\apache-tomcat-9.0.124
+25-Nov-2026 00:39:41.599 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument:             -Dcatalina.base=C:\Users\Isra\Documents\GitHub\RefresqueriaVicoWeb\RefresqueriaVicoGestion
+25-Nov-2026 00:39:41.599 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument:             -Djava.io.tmpdir=C:\Users\Isra\Documents\GitHub\RefresqueriaVicoWeb\RefresqueriaVicoGestion\temp
+25-Nov-2026 00:39:41.600 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument:             -Djava.util.logging.config.file=C:\Users\Isra\Documents\GitHub\RefresqueriaVicoWeb\RefresqueriaVicoGestion\conf\logging.properties
+25-Nov-2026 00:39:41.601 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument:             -Djava.util.logging.manager=org.apache.juli.ClassLoaderLogManager
+25-Nov-2026 00:39:41.601 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument:             -javaagent:C:\Program Files\JetBrains\IntelliJ IDEA 2026.3\plugins\java\lib\idea_rt.jar=57655
+25-Nov-2026 00:39:41.602 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument:             -Dfile.encoding=UTF-8
+25-Nov-2026 00:39:41.602 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument:             -Dsun.stdout.encoding=UTF-8
+25-Nov-2026 00:39:41.602 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument:             -Dsun.stderr.encoding=UTF-8
+25-Nov-2026 00:39:41.610 INFO [main] org.apache.catalina.core.AprLifecycleListener.lifecycleEvent Cargada la biblioteca nativa APR de Apache Tomcat [1.3.10] con la versión APR [1.7.6].
+25-Nov-2026 00:39:41.610 INFO [main] org.apache.catalina.core.AprLifecycleListener.lifecycleEvent Capacidades APR: IPv6 [true], enviar fichero [true], aceptar filtros [false], aleatorio [true], UDS [true].
+25-Nov-2026 00:39:41.610 INFO [main] org.apache.catalina.core.AprLifecycleListener.lifecycleEvent APR/OpenSSL configuration: useAprConnector [false], useOpenSSL [true]
+25-Nov-2026 00:39:41.624 INFO [main] org.apache.catalina.core.AprLifecycleListener.initializeSSL OpenSSL inicializado correctamente [OpenSSL 3.5.9 29 Sep 2026]
+25-Nov-2026 00:39:43.134 INFO [main] org.apache.coyote.AbstractProtocol.init Inicializando el manejador de protocolo ["http-nio-8080"]
+
+25-Nov-2026 00:39:43.180 INFO [main] org.apache.catalina.startup.Catalina.load Server initialization in [2394] milliseconds
+25-Nov-2026 00:39:43.285 INFO [main] org.apache.catalina.core.StandardService.startInternal Arrancando servicio [Catalina]
+25-Nov-2026 00:39:43.286 INFO [main] org.apache.catalina.core.StandardEngine.startInternal Starting Servlet engine: [Apache Tomcat/9.0.124]
+25-Nov-2026 00:39:43.309 INFO [main] org.apache.catalina.startup.HostConfig.deployDescriptor Desplieque del descriptor de configuración [C:\Users\Isra\Documents\GitHub\RefresqueriaVicoWeb\RefresqueriaVicoGestion\conf\Catalina\localhost\ROOT.xml]
+25-Nov-2026 00:39:54.541 INFO [main] org.apache.jasper.servlet.TldScanner.scanJars Al menos un JAR, que se ha explorado buscando TLDs, aún no contenía TLDs. Activar historial de depuración para este historiador para una completa lista de los JARs que fueron explorados y de los que nos se halló TLDs. Saltarse JARs no necesarios durante la exploración puede dar lugar a una mejora de tiempo significativa en el arranque y compilación de JSP .
+25-Nov-2026 00:39:54.732 INFO [main] org.apache.catalina.startup.HostConfig.deployDescriptor Deployment of deployment descriptor [C:\Users\Isra\Documents\GitHub\RefresqueriaVicoWeb\RefresqueriaVicoGestion\conf\Catalina\localhost\ROOT.xml] has finished in [11.418] ms
+25-Nov-2026 00:39:54.740 INFO [main] org.apache.coyote.AbstractProtocol.start Starting ProtocolHandler ["http-nio-8080"]
+25-Nov-2026 00:39:54.871 INFO [main] org.apache.catalina.startup.Catalina.start Server startup in [11689] milliseconds
+25-Nov-2026 00:59:55.108 INFO [Thread-1] org.apache.coyote.AbstractProtocol.pause Pausing ProtocolHandler ["http-nio-8080"]
+25-Nov-2026 00:59:55.189 INFO [Thread-1] org.apache.catalina.core.StandardService.stopInternal Parando servicio [Catalina]
+25-Nov-2026 00:59:55.204 WARNING [Thread-1] org.apache.catalina.loader.WebappClassLoaderBase.clearReferencesJdbc La aplicación web [ROOT] registró el conductor JDBC [com.mysql.cj.jdbc.Driver] pero falló al anular el registro mientras la aplicación web estaba parada. Para prevenir un fallo de memoria, se ha anulado el registro del conductor JDBC por la fuerza.
+25-Nov-2026 00:59:55.216 WARNING [Thread-1] org.apache.catalina.loader.WebappClassLoaderBase.clearReferencesThreads The web application [ROOT] appears to have started a thread named [mysql-cj-abandoned-connection-cleanup] but has failed to stop it. This is very likely to create a memory leak. Stack trace of thread: 
+ java.base/jdk.internal.misc.Unsafe.park(Native Method)
+ java.base/java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:269)
+ java.base/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:1847)
+ java.base/java.lang.ref.ReferenceQueue.await(ReferenceQueue.java:71)
+ java.base/java.lang.ref.ReferenceQueue.remove0(ReferenceQueue.java:143)
+ java.base/java.lang.ref.ReferenceQueue.remove(ReferenceQueue.java:218)
+ com.mysql.cj.jdbc.AbandonedConnectionCleanupThread.run(AbandonedConnectionCleanupThread.java:93)
+ java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+ java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+ java.base/java.lang.Thread.run(Thread.java:1623)
+25-Nov-2026 00:59:55.250 INFO [Thread-1] org.apache.coyote.AbstractProtocol.stop Stopping ProtocolHandler ["http-nio-8080"]
+25-Nov-2026 00:59:55.270 INFO [Thread-1] org.apache.coyote.AbstractProtocol.destroy Destroying ProtocolHandler ["http-nio-8080"]
+25-Nov-2026 01:48:25.116 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Nombre de la versión del servidor: Apache Tomcat/9.0.124
+25-Nov-2026 01:48:25.127 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Server built:                      Nov 9 2026 20:35:38 UTC
+25-Nov-2026 01:48:25.127 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Número de versión de servidor:     9.0.124.0
+25-Nov-2026 01:48:25.128 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log OS Name:                           Windows 10
+25-Nov-2026 01:48:25.128 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Versión de Systema Operativo:      10.0
+25-Nov-2026 01:48:25.128 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Arquitectura:                      amd64
+25-Nov-2026 01:48:25.130 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Java Home:                         C:\Program Files\Java\jdk-20
+25-Nov-2026 01:48:25.131 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log JVM Version:                       20.0.2+9-78
+25-Nov-2026 01:48:25.131 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Vededor JVM:                       Oracle Corporation
+25-Nov-2026 01:48:25.131 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log CATALINA_BASE:                     C:\Users\Isra\Documents\GitHub\RefresqueriaVicoWeb\RefresqueriaVicoGestion
+25-Nov-2026 01:48:25.131 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log CATALINA_HOME:                     C:\Users\Isra\Documents\apache-tomcat-9.0.124\apache-tomcat-9.0.124
+25-Nov-2026 01:48:25.159 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument:             --add-opens=java.base/java.lang=ALL-UNNAMED
+25-Nov-2026 01:48:25.160 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument:             --add-opens=java.base/java.io=ALL-UNNAMED
+25-Nov-2026 01:48:25.160 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument:             --add-opens=java.base/java.util=ALL-UNNAMED
+25-Nov-2026 01:48:25.161 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument:             --add-opens=java.base/java.util.concurrent=ALL-UNNAMED
+25-Nov-2026 01:48:25.161 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument:             --add-opens=java.rmi/sun.rmi.transport=ALL-UNNAMED
+25-Nov-2026 01:48:25.161 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument:             -Dcatalina.home=C:\Users\Isra\Documents\apache-tomcat-9.0.124\apache-tomcat-9.0.124
+25-Nov-2026 01:48:25.162 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument:             -Dcatalina.base=C:\Users\Isra\Documents\GitHub\RefresqueriaVicoWeb\RefresqueriaVicoGestion
+25-Nov-2026 01:48:25.164 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument:             -Djava.io.tmpdir=C:\Users\Isra\Documents\GitHub\RefresqueriaVicoWeb\RefresqueriaVicoGestion\temp
+25-Nov-2026 01:48:25.166 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument:             -Djava.util.logging.config.file=C:\Users\Isra\Documents\GitHub\RefresqueriaVicoWeb\RefresqueriaVicoGestion\conf\logging.properties
+25-Nov-2026 01:48:25.167 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument:             -Djava.util.logging.manager=org.apache.juli.ClassLoaderLogManager
+25-Nov-2026 01:48:25.167 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument:             -javaagent:C:\Program Files\JetBrains\IntelliJ IDEA 2026.3\plugins\java\lib\idea_rt.jar=57937
+25-Nov-2026 01:48:25.167 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument:             -Dfile.encoding=UTF-8
+25-Nov-2026 01:48:25.168 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument:             -Dsun.stdout.encoding=UTF-8
+25-Nov-2026 01:48:25.168 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument:             -Dsun.stderr.encoding=UTF-8
+25-Nov-2026 01:48:25.185 INFO [main] org.apache.catalina.core.AprLifecycleListener.lifecycleEvent Cargada la biblioteca nativa APR de Apache Tomcat [1.3.10] con la versión APR [1.7.6].
+25-Nov-2026 01:48:25.186 INFO [main] org.apache.catalina.core.AprLifecycleListener.lifecycleEvent Capacidades APR: IPv6 [true], enviar fichero [true], aceptar filtros [false], aleatorio [true], UDS [true].
+25-Nov-2026 01:48:25.186 INFO [main] org.apache.catalina.core.AprLifecycleListener.lifecycleEvent APR/OpenSSL configuration: useAprConnector [false], useOpenSSL [true]
+25-Nov-2026 01:48:25.219 INFO [main] org.apache.catalina.core.AprLifecycleListener.initializeSSL OpenSSL inicializado correctamente [OpenSSL 3.5.9 29 Sep 2026]
+25-Nov-2026 01:48:26.258 INFO [main] org.apache.coyote.AbstractProtocol.init Inicializando el manejador de protocolo ["http-nio-8080"]
+
+25-Nov-2026 01:48:26.443 INFO [main] org.apache.catalina.startup.Catalina.load Server initialization in [2898] milliseconds
+25-Nov-2026 01:48:26.672 INFO [main] org.apache.catalina.core.StandardService.startInternal Arrancando servicio [Catalina]
+25-Nov-2026 01:48:26.672 INFO [main] org.apache.catalina.core.StandardEngine.startInternal Starting Servlet engine: [Apache Tomcat/9.0.124]
+25-Nov-2026 01:48:26.809 INFO [main] org.apache.catalina.startup.HostConfig.deployDescriptor Desplieque del descriptor de configuración [C:\Users\Isra\Documents\GitHub\RefresqueriaVicoWeb\RefresqueriaVicoGestion\conf\Catalina\localhost\ROOT.xml]
+25-Nov-2026 01:48:39.823 INFO [main] org.apache.jasper.servlet.TldScanner.scanJars Al menos un JAR, que se ha explorado buscando TLDs, aún no contenía TLDs. Activar historial de depuración para este historiador para una completa lista de los JARs que fueron explorados y de los que nos se halló TLDs. Saltarse JARs no necesarios durante la exploración puede dar lugar a una mejora de tiempo significativa en el arranque y compilación de JSP .
+25-Nov-2026 01:48:39.968 WARNING [main] org.apache.catalina.util.SessionIdGeneratorBase.createSecureRandom Creation of SecureRandom instance for session ID generation using [SHA1PRNG] took [102] milliseconds.
+25-Nov-2026 01:48:40.058 INFO [main] org.apache.catalina.startup.HostConfig.deployDescriptor Deployment of deployment descriptor [C:\Users\Isra\Documents\GitHub\RefresqueriaVicoWeb\RefresqueriaVicoGestion\conf\Catalina\localhost\ROOT.xml] has finished in [13.251] ms
+25-Nov-2026 01:48:40.072 INFO [main] org.apache.coyote.AbstractProtocol.start Starting ProtocolHandler ["http-nio-8080"]
+25-Nov-2026 01:48:40.204 INFO [main] org.apache.catalina.startup.Catalina.start Server startup in [13754] milliseconds
+25-Nov-2026 01:51:21.726 INFO [Thread-1] org.apache.coyote.AbstractProtocol.pause Pausing ProtocolHandler ["http-nio-8080"]
+25-Nov-2026 01:51:22.092 INFO [Thread-1] org.apache.catalina.core.StandardService.stopInternal Parando servicio [Catalina]
+25-Nov-2026 01:51:22.120 WARNING [Thread-1] org.apache.catalina.loader.WebappClassLoaderBase.clearReferencesJdbc La aplicación web [ROOT] registró el conductor JDBC [com.mysql.cj.jdbc.Driver] pero falló al anular el registro mientras la aplicación web estaba parada. Para prevenir un fallo de memoria, se ha anulado el registro del conductor JDBC por la fuerza.
+25-Nov-2026 01:51:22.128 WARNING [Thread-1] org.apache.catalina.loader.WebappClassLoaderBase.clearReferencesThreads The web application [ROOT] appears to have started a thread named [mysql-cj-abandoned-connection-cleanup] but has failed to stop it. This is very likely to create a memory leak. Stack trace of thread: 
+ java.base/jdk.internal.misc.Unsafe.park(Native Method)
+ java.base/java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:269)
+ java.base/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:1847)
+ java.base/java.lang.ref.ReferenceQueue.await(ReferenceQueue.java:71)
+ java.base/java.lang.ref.ReferenceQueue.remove0(ReferenceQueue.java:143)
+ java.base/java.lang.ref.ReferenceQueue.remove(ReferenceQueue.java:218)
+ com.mysql.cj.jdbc.AbandonedConnectionCleanupThread.run(AbandonedConnectionCleanupThread.java:93)
+ java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+ java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+ java.base/java.lang.Thread.run(Thread.java:1623)
+25-Nov-2026 01:51:22.152 INFO [Thread-1] org.apache.coyote.AbstractProtocol.stop Stopping ProtocolHandler ["http-nio-8080"]
+25-Nov-2026 01:51:22.176 INFO [Thread-1] org.apache.coyote.AbstractProtocol.destroy Destroying ProtocolHandler ["http-nio-8080"]
+25-Nov-2026 01:51:56.602 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Nombre de la versión del servidor: Apache Tomcat/9.0.124
+25-Nov-2026 01:51:56.612 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Server built:                      Nov 9 2026 20:35:38 UTC
+25-Nov-2026 01:51:56.613 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Número de versión de servidor:     9.0.124.0
+25-Nov-2026 01:51:56.613 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log OS Name:                           Windows 10
+25-Nov-2026 01:51:56.614 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Versión de Systema Operativo:      10.0
+25-Nov-2026 01:51:56.614 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Arquitectura:                      amd64
+25-Nov-2026 01:51:56.614 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Java Home:                         C:\Program Files\Java\jdk-20
+25-Nov-2026 01:51:56.615 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log JVM Version:                       20.0.2+9-78
+25-Nov-2026 01:51:56.615 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Vededor JVM:                       Oracle Corporation
+25-Nov-2026 01:51:56.615 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log CATALINA_BASE:                     C:\Users\Isra\Documents\GitHub\RefresqueriaVicoWeb\RefresqueriaVicoGestion
+25-Nov-2026 01:51:56.616 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log CATALINA_HOME:                     C:\Users\Isra\Documents\apache-tomcat-9.0.124\apache-tomcat-9.0.124
+25-Nov-2026 01:51:56.638 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument:             --add-opens=java.base/java.lang=ALL-UNNAMED
+25-Nov-2026 01:51:56.638 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument:             --add-opens=java.base/java.io=ALL-UNNAMED
+25-Nov-2026 01:51:56.639 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument:             --add-opens=java.base/java.util=ALL-UNNAMED
+25-Nov-2026 01:51:56.639 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument:             --add-opens=java.base/java.util.concurrent=ALL-UNNAMED
+25-Nov-2026 01:51:56.639 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument:             --add-opens=java.rmi/sun.rmi.transport=ALL-UNNAMED
+25-Nov-2026 01:51:56.639 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument:             -Dcatalina.home=C:\Users\Isra\Documents\apache-tomcat-9.0.124\apache-tomcat-9.0.124
+25-Nov-2026 01:51:56.640 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument:             -Dcatalina.base=C:\Users\Isra\Documents\GitHub\RefresqueriaVicoWeb\RefresqueriaVicoGestion
+25-Nov-2026 01:51:56.641 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument:             -Djava.io.tmpdir=C:\Users\Isra\Documents\GitHub\RefresqueriaVicoWeb\RefresqueriaVicoGestion\temp
+25-Nov-2026 01:51:56.641 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument:             -Djava.util.logging.config.file=C:\Users\Isra\Documents\GitHub\RefresqueriaVicoWeb\RefresqueriaVicoGestion\conf\logging.properties
+25-Nov-2026 01:51:56.641 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument:             -Djava.util.logging.manager=org.apache.juli.ClassLoaderLogManager
+25-Nov-2026 01:51:56.641 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument:             -javaagent:C:\Program Files\JetBrains\IntelliJ IDEA 2026.3\plugins\java\lib\idea_rt.jar=57961
+25-Nov-2026 01:51:56.641 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument:             -Dfile.encoding=UTF-8
+25-Nov-2026 01:51:56.642 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument:             -Dsun.stdout.encoding=UTF-8
+25-Nov-2026 01:51:56.642 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument:             -Dsun.stderr.encoding=UTF-8
+25-Nov-2026 01:51:56.655 INFO [main] org.apache.catalina.core.AprLifecycleListener.lifecycleEvent Cargada la biblioteca nativa APR de Apache Tomcat [1.3.10] con la versión APR [1.7.6].
+25-Nov-2026 01:51:56.655 INFO [main] org.apache.catalina.core.AprLifecycleListener.lifecycleEvent Capacidades APR: IPv6 [true], enviar fichero [true], aceptar filtros [false], aleatorio [true], UDS [true].
+25-Nov-2026 01:51:56.655 INFO [main] org.apache.catalina.core.AprLifecycleListener.lifecycleEvent APR/OpenSSL configuration: useAprConnector [false], useOpenSSL [true]
+25-Nov-2026 01:51:56.668 INFO [main] org.apache.catalina.core.AprLifecycleListener.initializeSSL OpenSSL inicializado correctamente [OpenSSL 3.5.9 29 Sep 2026]
+25-Nov-2026 01:51:57.625 INFO [main] org.apache.coyote.AbstractProtocol.init Inicializando el manejador de protocolo ["http-nio-8080"]
+
+25-Nov-2026 01:51:57.691 INFO [main] org.apache.catalina.startup.Catalina.load Server initialization in [1772] milliseconds
+25-Nov-2026 01:51:57.813 INFO [main] org.apache.catalina.core.StandardService.startInternal Arrancando servicio [Catalina]
+25-Nov-2026 01:51:57.813 INFO [main] org.apache.catalina.core.StandardEngine.startInternal Starting Servlet engine: [Apache Tomcat/9.0.124]
+25-Nov-2026 01:51:57.837 INFO [main] org.apache.catalina.startup.HostConfig.deployDescriptor Desplieque del descriptor de configuración [C:\Users\Isra\Documents\GitHub\RefresqueriaVicoWeb\RefresqueriaVicoGestion\conf\Catalina\localhost\ROOT.xml]
+25-Nov-2026 01:52:07.740 INFO [main] org.apache.jasper.servlet.TldScanner.scanJars Al menos un JAR, que se ha explorado buscando TLDs, aún no contenía TLDs. Activar historial de depuración para este historiador para una completa lista de los JARs que fueron explorados y de los que nos se halló TLDs. Saltarse JARs no necesarios durante la exploración puede dar lugar a una mejora de tiempo significativa en el arranque y compilación de JSP .
+25-Nov-2026 01:52:07.939 INFO [main] org.apache.catalina.startup.HostConfig.deployDescriptor Deployment of deployment descriptor [C:\Users\Isra\Documents\GitHub\RefresqueriaVicoWeb\RefresqueriaVicoGestion\conf\Catalina\localhost\ROOT.xml] has finished in [10.097] ms
+25-Nov-2026 01:52:07.953 INFO [main] org.apache.coyote.AbstractProtocol.start Starting ProtocolHandler ["http-nio-8080"]
+25-Nov-2026 01:52:08.064 INFO [main] org.apache.catalina.startup.Catalina.start Server startup in [10370] milliseconds
+25-Nov-2026 01:57:19.482 INFO [Thread-1] org.apache.coyote.AbstractProtocol.pause Pausing ProtocolHandler ["http-nio-8080"]
+25-Nov-2026 01:57:19.556 INFO [Thread-1] org.apache.catalina.core.StandardService.stopInternal Parando servicio [Catalina]
+25-Nov-2026 01:57:19.570 WARNING [Thread-1] org.apache.catalina.loader.WebappClassLoaderBase.clearReferencesJdbc La aplicación web [ROOT] registró el conductor JDBC [com.mysql.cj.jdbc.Driver] pero falló al anular el registro mientras la aplicación web estaba parada. Para prevenir un fallo de memoria, se ha anulado el registro del conductor JDBC por la fuerza.
+25-Nov-2026 01:57:19.573 WARNING [Thread-1] org.apache.catalina.loader.WebappClassLoaderBase.clearReferencesThreads The web application [ROOT] appears to have started a thread named [mysql-cj-abandoned-connection-cleanup] but has failed to stop it. This is very likely to create a memory leak. Stack trace of thread: 
+ java.base/jdk.internal.misc.Unsafe.park(Native Method)
+ java.base/java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:269)
+ java.base/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:1847)
+ java.base/java.lang.ref.ReferenceQueue.await(ReferenceQueue.java:71)
+ java.base/java.lang.ref.ReferenceQueue.remove0(ReferenceQueue.java:143)
+ java.base/java.lang.ref.ReferenceQueue.remove(ReferenceQueue.java:218)
+ com.mysql.cj.jdbc.AbandonedConnectionCleanupThread.run(AbandonedConnectionCleanupThread.java:93)
+ java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+ java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+ java.base/java.lang.Thread.run(Thread.java:1623)
+25-Nov-2026 01:57:19.585 INFO [Thread-1] org.apache.coyote.AbstractProtocol.stop Stopping ProtocolHandler ["http-nio-8080"]
+25-Nov-2026 01:57:19.593 INFO [Thread-1] org.apache.coyote.AbstractProtocol.destroy Destroying ProtocolHandler ["http-nio-8080"]

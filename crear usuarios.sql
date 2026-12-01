@@ -1,0 +1,1 @@
+INSERT INTO Usuarios (UsuarioID,Nombre,Correo,Telefono,ContrasenaHash,RolID,FechaCreacion) VALUES (1,'Admin','admin@hotmail.com','123-456-789','1234',1,current_date());

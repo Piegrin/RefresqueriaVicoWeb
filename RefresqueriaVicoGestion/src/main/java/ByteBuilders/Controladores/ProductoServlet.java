@@ -32,6 +32,7 @@ public class ProductoServlet extends HttpServlet {
         configurarCORS(response);
         try {
             Producto producto = gson.fromJson(request.getReader(), Producto.class);
+            System.out.println("DEBUG CategoriaID: " + (producto.getCategoria() != null ? producto.getCategoria().getCategoriaID() : "NULL"));
             boolean resultado = productoService.agregarProducto(producto);
 
             JsonObject json = new JsonObject();

@@ -229,6 +229,24 @@
                 usuario.contrasenaHash = contrasena;
             }
 
+            const esNuevo = !usuario.usuarioID;
+
+            // Confirmación SweetAlert2 al registrar un nuevo empleado
+            if (esNuevo) {
+                const confirmacion = await Swal.fire({
+                    title: '¿Registrar empleado?',
+                    text: `Se registrará a ${usuario.nombre} con el rol de ${rolNombre}.`,
+                    icon: 'question',
+                    showCancelButton: true,
+                    confirmButtonColor: '#eab308',
+                    cancelButtonColor: '#6b7280',
+                    confirmButtonText: 'Sí, registrar',
+                    cancelButtonText: 'Cancelar'
+                });
+
+                if (!confirmacion.isConfirmed) return;
+            }
+
             const metodo = usuario.usuarioID ? "PUT" : "POST";
 
             try {
@@ -301,14 +319,41 @@
         }
 
         function ordenarPor(campo) {
-            cargarUsuarios();
+            usuariosGlobal.sort((a, b) => {
+                if (campo === "id") {
+                    const idA = Number(a.usuarioID || a.id || 0);
+                    const idB = Number(b.usuarioID || b.id || 0);
+                    return idB - idA; // Recientes primero
+                }
+
+                if (campo === "nombre") {
+                    const nombreA = (a.nombre || a.apellidos || "").toLowerCase();
+                    const nombreB = (b.nombre || b.apellidos || "").toLowerCase();
+                    return nombreA.localeCompare(nombreB, 'es');
+                }
+
+                if (campo === "rol") {
+                    const rolA = ((a.rol && a.rol.nombreRol) ? a.rol.nombreRol : (a.rol || "")).toLowerCase();
+                    const rolB = ((b.rol && b.rol.nombreRol) ? b.rol.nombreRol : (b.rol || "")).toLowerCase();
+                    return rolA.localeCompare(rolB, 'es');
+                }
+
+                return 0;
+            });
+
+            filtrar();
         }
 
         function filtrar() {
-            const valor = document.getElementById("buscar").value.toLowerCase();
-            const filtrados = usuariosGlobal.filter(u =>
-                (u.nombre || "").toLowerCase().includes(valor)
-            );
+            const valor = document.getElementById("buscar").value.trim().toLowerCase();
+
+            const filtrados = usuariosGlobal.filter(u => {
+                const id = String(u.usuarioID || u.id || "").toLowerCase();
+                const nombre = (u.nombre || u.apellidos || "").toLowerCase();
+                const telefono = String(u.telefono || u.celular || "").toLowerCase();
+
+                return id.includes(valor) || nombre.includes(valor) || telefono.includes(valor);
+            });
             renderizarTabla(filtrados);
         }
     </script>

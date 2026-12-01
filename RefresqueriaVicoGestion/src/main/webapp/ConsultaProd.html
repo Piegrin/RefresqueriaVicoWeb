@@ -79,7 +79,7 @@
                         <option value="nombre">Nombre</option>
                         <option value="precio">Precio</option>
                     </select>
-                    <button onclick="document.getElementById('form-container').style.display='block'; window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });" class="bg-gray-900 text-white px-6 py-2 rounded-xl font-bold hover:bg-gray-800 transition flex items-center whitespace-nowrap">
+                    <button onclick="abrirFormularioNuevo()" class="bg-gray-900 text-white px-6 py-2 rounded-xl font-bold hover:bg-gray-800 transition flex items-center whitespace-nowrap">
                         <i class="fa-solid fa-plus mr-2"></i> Nuevo
                     </button>
                 </div>
@@ -151,26 +151,73 @@
 
     <script>
         // Mantiene la lógica visual y script original adaptada al nuevo DOM
-        const API_URL = "api/productos"; 
+        const API_URL = "api/productos";
+        const API_CATEGORIAS_URL = "api/categorias";
         let productosGlobal = [];
+        let categoriasCargadasDesdeApi = false;
 
         document.addEventListener("DOMContentLoaded", () => {
             const nombre = sessionStorage.getItem('nombre');
             if (nombre) document.getElementById('adminName').innerText = nombre.split(' ')[0];
 
-            cargarProductos();
+            await cargarCategorias();
+            await cargarProductos();
             document.getElementById("formProducto").addEventListener("submit", guardarProducto);
             document.getElementById("ordenar").addEventListener("change", e => ordenarPor(e.target.value));
             document.getElementById("buscar").addEventListener("input", filtrar);
         });
 
+        async function cargarCategorias() {
+            try {
+                const res = await fetch(API_CATEGORIAS_URL);
+                if (!res.ok) return;
+                const categorias = await res.json();
+                if (Array.isArray(categorias) && categorias.length > 0) {
+                    poblarSelectCategorias(categorias);
+                    categoriasCargadasDesdeApi = true;
+                }
+            } catch (error) {
+                console.warn("No se pudo cargar api/categorias; se usarán las categorías de los productos.");
+            }
+        }
+
+        function poblarSelectCategorias(categorias) {
+            const select = document.getElementById("categoriaID");
+            const valorActual = select.value;
+            select.innerHTML = '<option value="">Selecciona una categoría</option>';
+
+            categorias.forEach(cat => {
+                const id = cat.categoriaID ?? cat.id;
+                const nombre = cat.nombreCategoria ?? cat.nombre ?? `Categoría #${id}`;
+                if (id != null) {
+                    const option = document.createElement("option");
+                    option.value = id;
+                    option.textContent = nombre;
+                    select.appendChild(option);
+                }
+            });
+
+            if (valorActual) select.value = valorActual;
+        }
+
         async function cargarProductos() {
             try {
                 const res = await fetch(API_URL);
                 productosGlobal = await res.json();
+
+                if (!categoriasCargadasDesdeApi) {
+                    const mapaCategorias = new Map();
+                    productosGlobal.forEach(p => {
+                        if (p.categoria && p.categoria.categoriaID != null) {
+                            mapaCategorias.set(p.categoria.categoriaID, p.categoria);
+                        }
+                    });
+                    poblarSelectCategorias(Array.from(mapaCategorias.values()));
+                }
+
                 renderizarTabla(productosGlobal);
             } catch (error) {
-                console.error("Error visual al cargar productos", error);
+                console.error("Error al cargar productos", error);
             }
         }
 
@@ -183,11 +230,12 @@
             }
             productos.forEach(p => {
                 // Adaptando nombres a la BD real (productoID, inventario) o al json anterior
-                const id = p.productoID || p.id;
-                const nombre = p.nombre;
-                const precio = p.precio || p.precioVenta;
-                const stock = p.inventario || p.stock || 0;
-                const categoria = (p.categoria && p.categoria.nombreCategoria) ? p.categoria.nombreCategoria : (p.categoria || "-");
+                const id = p.productoID ?? p.id;
+                const nombre = p.nombre ?? "-";
+                const precio = Number(p.precio ?? p.precioVenta ?? 0).toFixed(2);
+                const stock = p.inventario ?? p.stock ?? 0;
+                const categoria = p.categoria?.nombreCategoria ?? "-";
+                const activo = p.estaActivo !== false;
 
                 tbody.innerHTML += `
                     <tr class="hover:bg-gray-50 transition">
@@ -210,7 +258,18 @@
             });
         }
 
-        function editar(p) {
+        function abrirFormularioNuevo() {
+            limpiarFormulario();
+            document.getElementById("formTitulo").innerText = "Nuevo Producto";
+            document.getElementById("form-container").style.display = "block";
+            window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+        }
+
+        function editar(id) {
+            const p = productosGlobal.find(item => (item.productoID ?? item.id) === id);
+            if (!p) return;
+
+            document.getElementById("formTitulo").innerText = "Editar Producto";
             document.getElementById("form-container").style.display = "block";
             document.getElementById("id").value = p.productoID || p.id;
             document.getElementById("nombre").value = p.nombre;
@@ -312,8 +371,15 @@
         }
 
         function ordenarPor(campo) {
-            // Logica simplificada visual
-            cargarProductos();
+            const copia = [...productosGlobal];
+            if (campo === "nombre") {
+                copia.sort((a, b) => (a.nombre ?? "").localeCompare(b.nombre ?? ""));
+            } else if (campo === "precio") {
+                copia.sort((a, b) => (a.precio ?? a.precioVenta ?? 0) - (b.precio ?? b.precioVenta ?? 0));
+            } else {
+                copia.sort((a, b) => (b.productoID ?? b.id ?? 0) - (a.productoID ?? a.id ?? 0));
+            }
+            renderizarTabla(copia);
         }
 
         function filtrar() {

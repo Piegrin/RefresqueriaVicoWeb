@@ -8,7 +8,7 @@ public class ProductoDAO {
 
     public List<Producto> obtenerTodos() {
         List<Producto> productos = new ArrayList<>();
-        String sql = "SELECT * FROM Productos";
+        String sql = "SELECT * FROM Productos WHERE EstaActivo=TRUE";
 
         try (Connection conn = ConexionBD.obtenerConexion();
              PreparedStatement stmt = conn.prepareStatement(sql);
@@ -90,6 +90,19 @@ public class ProductoDAO {
     }
 
     public boolean actualizar(Producto p) {
+        if (p.getNombre() == null || p.getNombre().trim().isEmpty()) {
+            return false;
+        }
+        if (p.getPrecio() <= 0) {
+            return false;
+        }
+        if (p.getInventario() < 0) {
+            return false;
+        }
+        if (existeNombreDuplicado(p.getNombre().trim(), p.getProductoID())) {
+            return false;
+        }
+
         String sql = "UPDATE Productos SET Nombre=?, Descripcion=?, Precio=?, Inventario=?, URLImagen=?, CategoriaID=?, EstaActivo=? WHERE ProductoID=?";
         try (Connection conn = ConexionBD.obtenerConexion();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
@@ -112,7 +125,7 @@ public class ProductoDAO {
     }
 
     public boolean eliminar(int id) {
-        String sql = "DELETE FROM Productos WHERE ProductoID=?";
+        String sql = "UPDATE Productos SET EstaActivo = FALSE WHERE ProductoID=?";
         try (Connection conn = ConexionBD.obtenerConexion();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
 
@@ -123,5 +136,23 @@ public class ProductoDAO {
             e.printStackTrace();
             return false;
         }
+    }
+    private boolean existeNombreDuplicado(String nombre, int productoID) {
+        String sql = "SELECT COUNT(*) FROM Productos WHERE LOWER(Nombre) = LOWER(?) AND ProductoID != ? AND EstaActivo = TRUE";
+        try (Connection conn = ConexionBD.obtenerConexion();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setString(1, nombre);
+            stmt.setInt(2, productoID);
+
+            try (ResultSet rs = stmt.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getInt(1) > 0;
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return false;
     }
 }

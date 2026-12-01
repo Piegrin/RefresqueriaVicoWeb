@@ -3,10 +3,38 @@ package ByteBuilders.Negocio;
 import ByteBuilders.Entidad.Usuario;
 import ByteBuilders.Persistencia.UsuarioDAO;
 import java.util.List;
+import java.util.regex.Pattern;
 
 public class UsuarioService {
 
     private final UsuarioDAO usuarioDAO = new UsuarioDAO();
+
+    private static final Pattern CARACTERES_PROHIBIDOS = Pattern.compile("[@#$%^&*]");
+    private static final Pattern PROHIBIDOS_CORREO = Pattern.compile("[#$%^&*]");
+
+    private boolean contieneCaracteresProhibidos(String texto) {
+        return texto != null && CARACTERES_PROHIBIDOS.matcher(texto).find();
+    }
+
+    private void validarDatosUsuario(Usuario usuario) {
+        if (usuario.getNombre() == null || usuario.getNombre().trim().isEmpty()) {
+            throw new IllegalArgumentException("El nombre del usuario es obligatorio.");
+        }
+        if (contieneCaracteresProhibidos(usuario.getNombre())) {
+            throw new IllegalArgumentException("El nombre no puede contener los caracteres @#$%^&*.");
+        }
+
+        if (usuario.getCorreo() == null || usuario.getCorreo().trim().isEmpty()) {
+            throw new IllegalArgumentException("El correo del usuario es obligatorio.");
+        }
+        if (PROHIBIDOS_CORREO.matcher(usuario.getCorreo()).find()) {
+            throw new IllegalArgumentException("El correo contiene caracteres no permitidos (#$%^&*).");
+        }
+
+        if (usuario.getTelefono() != null && contieneCaracteresProhibidos(usuario.getTelefono())) {
+            throw new IllegalArgumentException("El teléfono no puede contener los caracteres @#$%^&*.");
+        }
+    }
 
     /**
      * Obtiene todos los usuarios del sistema.
@@ -19,6 +47,9 @@ public class UsuarioService {
      * Obtiene un usuario por su ID.
      */
     public Usuario obtenerPorID(int id) {
+        if (id <= 0) {
+            throw new IllegalArgumentException("El ID de usuario debe ser mayor a cero.");
+        }
         return usuarioDAO.obtenerPorID(id);
     }
 
@@ -27,21 +58,15 @@ public class UsuarioService {
      */
     public boolean crearUsuario(Usuario usuario) {
         if (usuario == null) {
-            System.out.println("⚠️ Usuario no puede ser nulo.");
-            return false;
+            throw new IllegalArgumentException("Los datos del usuario son obligatorios.");
         }
+        validarDatosUsuario(usuario);
 
-        if (usuario.getNombre() == null || usuario.getNombre().trim().isEmpty()) {
-            System.out.println("⚠️ El nombre del usuario es obligatorio.");
-            return false;
-        }
+        // Si agregas una validación de correo duplicado en UsuarioDAO, lánzala aquí como 409:
+        // if (usuarioDAO.existePorCorreo(usuario.getCorreo())) {
+        //     throw new IllegalStateException("Ya existe un usuario registrado con ese correo.");
+        // }
 
-        if (usuario.getCorreo() == null || usuario.getCorreo().trim().isEmpty()) {
-            System.out.println("⚠️ El correo del usuario es obligatorio.");
-            return false;
-        }
-
-        // Puedes agregar más validaciones según tu modelo (ej. contraseña, rol, etc.)
         return usuarioDAO.insertar(usuario);
     }
 
@@ -50,14 +75,13 @@ public class UsuarioService {
      */
     public boolean actualizarUsuario(Usuario usuario) {
         if (usuario == null || usuario.getIdUsuario() <= 0) {
-            System.out.println("⚠️ ID de usuario inválido o usuario nulo.");
-            return false;
+            throw new IllegalArgumentException("ID de usuario inválido o datos nulos.");
         }
+        validarDatosUsuario(usuario);
 
         Usuario existente = usuarioDAO.obtenerPorID(usuario.getIdUsuario());
         if (existente == null) {
-            System.out.println("❌ No se puede actualizar: usuario no encontrado.");
-            return false;
+            throw new IllegalStateException("No se puede actualizar: usuario no encontrado con ID " + usuario.getIdUsuario());
         }
 
         return usuarioDAO.actualizar(usuario);
@@ -68,14 +92,12 @@ public class UsuarioService {
      */
     public boolean eliminarUsuario(int id) {
         if (id <= 0) {
-            System.out.println("⚠️ ID inválido para eliminar usuario.");
-            return false;
+            throw new IllegalArgumentException("ID inválido para eliminar usuario.");
         }
 
         Usuario usuario = usuarioDAO.obtenerPorID(id);
         if (usuario == null) {
-            System.out.println("❌ No se puede eliminar: usuario no encontrado.");
-            return false;
+            throw new IllegalStateException("No se puede eliminar: usuario no encontrado con ID " + id);
         }
 
         return usuarioDAO.eliminar(id);
