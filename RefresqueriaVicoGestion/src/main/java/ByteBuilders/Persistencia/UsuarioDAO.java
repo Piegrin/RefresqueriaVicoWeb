@@ -64,7 +64,75 @@ public class UsuarioDAO {
         return lista;
     }
 
+    public boolean existeCorreoOTelefono(String correo, String telefono) {
+        String correoLimpio = correo == null ? "" : correo.trim();
+        String telLimpio = telefono == null ? "" : telefono.trim();
+        boolean verificarTel = !telLimpio.isEmpty();
+
+        String sql = verificarTel
+                ? "SELECT COUNT(*) FROM Usuarios WHERE LOWER(Correo) = LOWER(?) OR Telefono = ?"
+                : "SELECT COUNT(*) FROM Usuarios WHERE LOWER(Correo) = LOWER(?)";
+
+        try (Connection conn = ConexionBD.obtenerConexion()) {
+            if (conn == null) {
+                return false;
+            }
+            try (PreparedStatement stmt = conn.prepareStatement(sql)) {
+                stmt.setString(1, correoLimpio);
+                if (verificarTel) {
+                    stmt.setString(2, telLimpio);
+                }
+                try (ResultSet rs = stmt.executeQuery()) {
+                    if (rs.next()) {
+                        return rs.getInt(1) > 0;
+                    }
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return false;
+    }
+
+    public boolean existeCorreoOTelefonoEnOtroUsuario(String correo, String telefono, int usuarioIdExcluir) {
+        String correoLimpio = correo == null ? "" : correo.trim();
+        String telLimpio = telefono == null ? "" : telefono.trim();
+        boolean verificarTel = !telLimpio.isEmpty();
+
+        String sql = verificarTel
+                ? "SELECT COUNT(*) FROM Usuarios WHERE (LOWER(Correo) = LOWER(?) OR Telefono = ?) AND UsuarioID != ?"
+                : "SELECT COUNT(*) FROM Usuarios WHERE LOWER(Correo) = LOWER(?) AND UsuarioID != ?";
+
+        try (Connection conn = ConexionBD.obtenerConexion()) {
+            if (conn == null) {
+                return false;
+            }
+            try (PreparedStatement stmt = conn.prepareStatement(sql)) {
+                stmt.setString(1, correoLimpio);
+                if (verificarTel) {
+                    stmt.setString(2, telLimpio);
+                    stmt.setInt(3, usuarioIdExcluir);
+                } else {
+                    stmt.setInt(2, usuarioIdExcluir);
+                }
+                try (ResultSet rs = stmt.executeQuery()) {
+                    if (rs.next()) {
+                        return rs.getInt(1) > 0;
+                    }
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return false;
+    }
+
     public boolean insertar(Usuario usuario) {
+        if (existeCorreoOTelefono(usuario.getCorreo(), usuario.getTelefono())) {
+            System.out.println("Error: El correo o telefono ya esta registrado.");
+            return false;
+        }
+
         String sql = "INSERT INTO Usuarios (Nombre, Correo, Telefono, ContrasenaHash, RolID, FechaCreacion) VALUES (?, ?, ?, ?, ?, NOW())";
         int rolID = (usuario.getRol() != null && usuario.getRol().getRolID() > 0)
                 ? usuario.getRol().getRolID()
@@ -90,6 +158,11 @@ public class UsuarioDAO {
     }
 
     public boolean actualizar(Usuario usuario) {
+        if (existeCorreoOTelefonoEnOtroUsuario(usuario.getCorreo(), usuario.getTelefono(), usuario.getIdUsuario())) {
+            System.out.println("Error: El correo o telefono ya pertenece a otro usuario.");
+            return false;
+        }
+
         boolean actualizarContrasena = usuario.getContrasenaHash() != null
                 && !usuario.getContrasenaHash().trim().isEmpty();
 

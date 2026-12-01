@@ -4,6 +4,7 @@ import ByteBuilders.Negocio.UsuarioService;
 import ByteBuilders.Entidad.Usuario;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonSyntaxException;
 
 import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.*;
@@ -31,16 +32,18 @@ public class UsuarioServlet extends HttpServlet {
                 int id = Integer.parseInt(idStr);
                 Usuario usuario = usuarioService.obtenerPorID(id);
                 if (usuario == null) {
-                    manejarError(response, HttpServletResponse.SC_NOT_FOUND, "Usuario no encontrado: " + id);
+                    manejarError(response, HttpServletResponse.SC_NOT_FOUND, "Usuario no encontrado con ID: " + id);
                     return;
                 }
                 response.setStatus(HttpServletResponse.SC_OK);
                 enviarJSON(response, gson.toJson(usuario));
             }
         } catch (NumberFormatException e) {
-            manejarError(response, HttpServletResponse.SC_BAD_REQUEST, "ID de usuario invalido");
+            manejarError(response, HttpServletResponse.SC_BAD_REQUEST, "El ID proporcionado no es un numero valido.");
+        } catch (IllegalArgumentException e) {
+            manejarError(response, HttpServletResponse.SC_BAD_REQUEST, e.getMessage());
         } catch (Exception e) {
-            manejarError(response, HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "Error al procesar GET: " + e.getMessage());
+            manejarError(response, HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "Error interno al consultar usuarios: " + e.getMessage());
         }
     }
 
@@ -50,17 +53,25 @@ public class UsuarioServlet extends HttpServlet {
         try {
             Usuario usuario = gson.fromJson(request.getReader(), Usuario.class);
             if (usuario == null) {
-                manejarError(response, HttpServletResponse.SC_BAD_REQUEST, "Datos de usuario vacios o invalidos");
+                manejarError(response, HttpServletResponse.SC_BAD_REQUEST, "El cuerpo de la peticion esta vacio o es invalido.");
                 return;
             }
+
             boolean resultado = usuarioService.crearUsuario(usuario);
-            if (resultado) {
-                enviarResultado(response, HttpServletResponse.SC_CREATED, true, "Usuario creado correctamente");
-            } else {
-                manejarError(response, HttpServletResponse.SC_BAD_REQUEST, "No se pudo crear el usuario (verifica campos obligatorios o duplicados)");
+            if (!resultado) {
+                manejarError(response, HttpServletResponse.SC_CONFLICT, "No se pudo crear el usuario: el registro ya existe o genera un conflicto.");
+                return;
             }
+
+            enviarResultado(response, HttpServletResponse.SC_CREATED, true, "Usuario creado correctamente");
+        } catch (JsonSyntaxException e) {
+            manejarError(response, HttpServletResponse.SC_BAD_REQUEST, "Formato JSON invalido.");
+        } catch (IllegalArgumentException e) {
+            manejarError(response, HttpServletResponse.SC_BAD_REQUEST, e.getMessage());
+        } catch (IllegalStateException e) {
+            manejarError(response, HttpServletResponse.SC_CONFLICT, e.getMessage());
         } catch (Exception e) {
-            manejarError(response, HttpServletResponse.SC_BAD_REQUEST, "Error al crear usuario: " + e.getMessage());
+            manejarError(response, HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "Error interno al crear usuario: " + e.getMessage());
         }
     }
 
@@ -70,17 +81,25 @@ public class UsuarioServlet extends HttpServlet {
         try {
             Usuario usuario = gson.fromJson(request.getReader(), Usuario.class);
             if (usuario == null) {
-                manejarError(response, HttpServletResponse.SC_BAD_REQUEST, "Datos de usuario vacios o invalidos");
+                manejarError(response, HttpServletResponse.SC_BAD_REQUEST, "El cuerpo de la peticion esta vacio o es invalido.");
                 return;
             }
+
             boolean resultado = usuarioService.actualizarUsuario(usuario);
-            if (resultado) {
-                enviarResultado(response, HttpServletResponse.SC_OK, true, "Usuario actualizado correctamente");
-            } else {
-                manejarError(response, HttpServletResponse.SC_BAD_REQUEST, "No se pudo actualizar el usuario (verifica ID y datos ingresados)");
+            if (!resultado) {
+                manejarError(response, HttpServletResponse.SC_CONFLICT, "No se pudo actualizar el usuario: conflicto de datos o usuario inexistente.");
+                return;
             }
+
+            enviarResultado(response, HttpServletResponse.SC_OK, true, "Usuario actualizado correctamente");
+        } catch (JsonSyntaxException e) {
+            manejarError(response, HttpServletResponse.SC_BAD_REQUEST, "Formato JSON invalido.");
+        } catch (IllegalArgumentException e) {
+            manejarError(response, HttpServletResponse.SC_BAD_REQUEST, e.getMessage());
+        } catch (IllegalStateException e) {
+            manejarError(response, HttpServletResponse.SC_CONFLICT, e.getMessage());
         } catch (Exception e) {
-            manejarError(response, HttpServletResponse.SC_BAD_REQUEST, "Error al actualizar usuario: " + e.getMessage());
+            manejarError(response, HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "Error interno al actualizar usuario: " + e.getMessage());
         }
     }
 
@@ -91,22 +110,27 @@ public class UsuarioServlet extends HttpServlet {
 
         try {
             if (pathInfo == null || pathInfo.equals("/") || pathInfo.isEmpty()) {
-                manejarError(response, HttpServletResponse.SC_BAD_REQUEST, "ID de usuario requerido para eliminar");
+                manejarError(response, HttpServletResponse.SC_BAD_REQUEST, "ID de usuario requerido para eliminar.");
                 return;
             }
             String idStr = pathInfo.replaceFirst("/", "");
             int id = Integer.parseInt(idStr);
 
             boolean resultado = usuarioService.eliminarUsuario(id);
-            if (resultado) {
-                enviarResultado(response, HttpServletResponse.SC_OK, true, "Usuario eliminado correctamente");
-            } else {
-                manejarError(response, HttpServletResponse.SC_CONFLICT, "No se pudo eliminar el usuario (puede no existir o tener ventas asociadas)");
+            if (!resultado) {
+                manejarError(response, HttpServletResponse.SC_CONFLICT, "No se pudo eliminar el usuario con ID " + id + " (no existe o tiene registros asociados).");
+                return;
             }
+
+            enviarResultado(response, HttpServletResponse.SC_OK, true, "Usuario eliminado correctamente");
         } catch (NumberFormatException e) {
-            manejarError(response, HttpServletResponse.SC_BAD_REQUEST, "ID de usuario invalido");
+            manejarError(response, HttpServletResponse.SC_BAD_REQUEST, "El ID proporcionado no es un numero valido.");
+        } catch (IllegalArgumentException e) {
+            manejarError(response, HttpServletResponse.SC_BAD_REQUEST, e.getMessage());
+        } catch (IllegalStateException e) {
+            manejarError(response, HttpServletResponse.SC_CONFLICT, e.getMessage());
         } catch (Exception e) {
-            manejarError(response, HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "Error al eliminar usuario: " + e.getMessage());
+            manejarError(response, HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "Error interno al eliminar usuario: " + e.getMessage());
         }
     }
 
@@ -127,6 +151,7 @@ public class UsuarioServlet extends HttpServlet {
     private void enviarResultado(HttpServletResponse response, int codigo, boolean exito, String mensaje) throws IOException {
         response.setStatus(codigo);
         JsonObject json = new JsonObject();
+        json.addProperty("status", codigo);
         json.addProperty("exito", exito);
         json.addProperty("mensaje", mensaje);
         enviarJSON(response, gson.toJson(json));

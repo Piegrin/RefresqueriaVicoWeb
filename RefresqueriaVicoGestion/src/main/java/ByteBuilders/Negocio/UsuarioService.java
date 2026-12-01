@@ -9,36 +9,67 @@ public class UsuarioService {
 
     private static final Pattern PATRON_CORREO = Pattern.compile("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$");
     private static final Pattern PATRON_TELEFONO = Pattern.compile("^[0-9+\\-\\s]{7,20}$");
+    private static final Pattern CARACTERES_PROHIBIDOS = Pattern.compile("[@#$%^&*]");
+    private static final Pattern PROHIBIDOS_CORREO = Pattern.compile("[#$%^&*]");
 
     private final UsuarioDAO usuarioDAO = new UsuarioDAO();
+
+    private boolean contieneCaracteresProhibidos(String texto) {
+        return texto != null && CARACTERES_PROHIBIDOS.matcher(texto).find();
+    }
+
+    private void validarDatosUsuario(Usuario usuario) {
+        if (usuario.getNombre() == null || usuario.getNombre().trim().isEmpty()) {
+            throw new IllegalArgumentException("El nombre del usuario es obligatorio.");
+        }
+        if (contieneCaracteresProhibidos(usuario.getNombre())) {
+            throw new IllegalArgumentException("El nombre no puede contener los caracteres @#$%^&*.");
+        }
+
+        if (usuario.getCorreo() == null || usuario.getCorreo().trim().isEmpty()) {
+            throw new IllegalArgumentException("El correo del usuario es obligatorio.");
+        }
+        if (PROHIBIDOS_CORREO.matcher(usuario.getCorreo()).find()) {
+            throw new IllegalArgumentException("El correo contiene caracteres no permitidos (#$%^&*).");
+        }
+        if (!PATRON_CORREO.matcher(usuario.getCorreo().trim()).matches()) {
+            throw new IllegalArgumentException("El formato del correo electronico no es valido.");
+        }
+
+        if (usuario.getTelefono() != null && contieneCaracteresProhibidos(usuario.getTelefono())) {
+            throw new IllegalArgumentException("El telefono no puede contener los caracteres @#$%^&*.");
+        }
+
+        usuario.setNombre(usuario.getNombre().trim());
+        usuario.setCorreo(usuario.getCorreo().trim());
+        if (usuario.getTelefono() != null) {
+            usuario.setTelefono(usuario.getTelefono().trim());
+        }
+    }
 
     public List<Usuario> obtenerTodos() {
         return usuarioDAO.obtenerTodos();
     }
 
     public Usuario obtenerPorID(int id) {
+        if (id <= 0) {
+            throw new IllegalArgumentException("El ID de usuario debe ser mayor a cero.");
+        }
         return usuarioDAO.obtenerPorID(id);
     }
 
     public boolean crearUsuario(Usuario usuario) {
         if (usuario == null) {
-            System.out.println("Error: Usuario no puede ser nulo.");
-            return false;
+            throw new IllegalArgumentException("Los datos del usuario son obligatorios.");
         }
-
-        if (usuario.getNombre() == null || usuario.getNombre().trim().isEmpty()) {
-            System.out.println("Error: El nombre del usuario es obligatorio.");
-            return false;
-        }
-
-        if (usuario.getCorreo() == null || usuario.getCorreo().trim().isEmpty()) {
-            System.out.println("Error: El correo del usuario es obligatorio.");
-            return false;
-        }
+        validarDatosUsuario(usuario);
 
         if (usuario.getContrasenaHash() == null || usuario.getContrasenaHash().trim().isEmpty()) {
-            System.out.println("Error: La contrasena del usuario es obligatoria.");
-            return false;
+            throw new IllegalArgumentException("La contrasena del usuario es obligatoria.");
+        }
+
+        if (usuarioDAO.existeCorreoOTelefono(usuario.getCorreo(), usuario.getTelefono())) {
+            throw new IllegalStateException("Ya existe un usuario registrado con ese correo o telefono.");
         }
 
         return usuarioDAO.insertar(usuario);
@@ -46,24 +77,17 @@ public class UsuarioService {
 
     public boolean actualizarUsuario(Usuario usuario) {
         if (usuario == null || usuario.getIdUsuario() <= 0) {
-            System.out.println("Error: ID de usuario invalido o usuario nulo.");
-            return false;
+            throw new IllegalArgumentException("ID de usuario invalido o datos nulos.");
         }
+        validarDatosUsuario(usuario);
 
         Usuario existente = usuarioDAO.obtenerPorID(usuario.getIdUsuario());
         if (existente == null) {
-            System.out.println("Error: No se puede actualizar porque el usuario no existe.");
-            return false;
+            throw new IllegalStateException("No se puede actualizar: usuario no encontrado con ID " + usuario.getIdUsuario());
         }
 
-        if (usuario.getNombre() == null || usuario.getNombre().trim().isEmpty()) {
-            System.out.println("Error: El nombre del usuario es obligatorio.");
-            return false;
-        }
-
-        if (usuario.getCorreo() == null || !PATRON_CORREO.matcher(usuario.getCorreo().trim()).matches()) {
-            System.out.println("Error: Formato de correo invalido.");
-            return false;
+        if (usuarioDAO.existeCorreoOTelefonoEnOtroUsuario(usuario.getCorreo(), usuario.getTelefono(), usuario.getIdUsuario())) {
+            throw new IllegalStateException("El correo o telefono ya pertenece a otro usuario.");
         }
 
         return usuarioDAO.actualizar(usuario);
@@ -71,14 +95,12 @@ public class UsuarioService {
 
     public boolean eliminarUsuario(int id) {
         if (id <= 0) {
-            System.out.println("Error: ID invalido para eliminar usuario.");
-            return false;
+            throw new IllegalArgumentException("ID invalido para eliminar usuario.");
         }
 
         Usuario usuario = usuarioDAO.obtenerPorID(id);
         if (usuario == null) {
-            System.out.println("Error: No se puede eliminar porque el usuario no existe.");
-            return false;
+            throw new IllegalStateException("No se puede eliminar: usuario no encontrado con ID " + id);
         }
 
         return usuarioDAO.eliminar(id);

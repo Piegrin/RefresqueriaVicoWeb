@@ -14,7 +14,10 @@ target/
 Thumbs.db
 
 # Deployment local de Tomcat (Smart Tomcat)
+.smarttomcat/
 RefresqueriaVicoGestion/webapps/
+RefresqueriaVicoGestion/logs/
+RefresqueriaVicoGestion/work/
 
 # Archivos compilados de Java sueltos
 *.class
