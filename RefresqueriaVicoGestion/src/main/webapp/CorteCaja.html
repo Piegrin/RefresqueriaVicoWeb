@@ -92,6 +92,27 @@
             </div>
         </div>
 
+        <section id="resumenDesabasto" class="px-8 pb-5" aria-labelledby="stockSummaryTitle">
+            <div class="bg-red-50 rounded-2xl p-5 border border-red-200">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h3 id="stockSummaryTitle" class="text-lg font-bold text-red-900">
+                            <i class="fa-solid fa-triangle-exclamation mr-2" aria-hidden="true"></i>
+                            Resumen de desabasto para cierre de turno
+                        </h3>
+                        <p id="stockSummaryCounts" class="text-sm text-red-800 mt-1" role="status">Consultando inventario...</p>
+                    </div>
+                    <a href="ConsultaProd.html" class="text-sm font-semibold text-red-800 hover:text-red-950">
+                        Revisar inventario <i class="fa-solid fa-arrow-right ml-1" aria-hidden="true"></i>
+                    </a>
+                </div>
+                <p id="stockSummaryError" class="hidden text-sm text-red-800 mt-3" role="alert"></p>
+                <ul id="stockSummaryList" class="mt-3 max-h-36 overflow-y-auto divide-y divide-red-100"></ul>
+            </div>
+        </section>
+
+
+
         <!-- Table -->
         <div class="flex-1 px-8 pb-8 overflow-hidden flex flex-col">
             <div class="bg-white rounded-2xl shadow-sm border border-gray-100 flex-1 flex flex-col overflow-hidden">
@@ -123,6 +144,7 @@
         document.addEventListener('DOMContentLoaded', () => {
             if (!verificarAcceso(['Administrador'])) return;
             cargarHistorial();
+            cargarResumenDesabasto();
         });
 
         function cerrarSesion() {
@@ -187,6 +209,50 @@
                 console.error(e);
             }
         }
+
+        async function cargarResumenDesabasto() {
+            const counts = document.getElementById('stockSummaryCounts');
+            const list = document.getElementById('stockSummaryList');
+            const error = document.getElementById('stockSummaryError');
+            try {
+                const response = await fetch(NOTIFICATIONS_API_URL);
+                if (!response.ok) throw new Error('No se pudo consultar el inventario bajo.');
+                const notificaciones = await response.json();
+                const agotados = notificaciones.filter(n => n.inventario === 0).length;
+                counts.textContent = `${notificaciones.length} producto(s) con inventario de 5 unidades o menos; ${agotados} agotado(s).`;
+                list.replaceChildren();
+
+                if (notificaciones.length === 0) {
+                    const empty = document.createElement('li');
+                    empty.className = 'py-2 text-sm text-green-800';
+                    empty.textContent = 'Sin productos con bajo inventario al momento del cierre.';
+                    list.append(empty);
+                } else {
+                    notificaciones.forEach(notificacion => {
+                        const item = document.createElement('li');
+                        item.className = 'py-2 flex items-center justify-between gap-3 text-sm';
+                        const name = document.createElement('span');
+                        name.className = 'font-semibold text-gray-800';
+                        name.textContent = notificacion.nombreProducto || notificacion.mensaje;
+                        const quantity = document.createElement('span');
+                        quantity.className = notificacion.inventario === 0
+                            ? 'font-bold text-red-800'
+                            : 'font-semibold text-red-700';
+                        quantity.textContent = notificacion.inventario === 0
+                            ? 'Agotado'
+                            : `${notificacion.inventario} unidades`;
+                        item.append(name, quantity);
+                        list.append(item);
+                    });
+                }
+                error.classList.add('hidden');
+            } catch (e) {
+                counts.textContent = 'No fue posible generar el resumen de desabasto.';
+                error.textContent = e.message || 'Ocurrió un error al consultar el inventario.';
+                error.classList.remove('hidden');
+            }
+        }
+
 
         function imprimirCorte() {
             window.print();

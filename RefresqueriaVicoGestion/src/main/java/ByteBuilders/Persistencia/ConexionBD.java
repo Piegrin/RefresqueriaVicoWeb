@@ -8,7 +8,7 @@ public class ConexionBD {
     private static final String DEFAULT_URL =
             "jdbc:mysql://localhost:3306/VicoDB?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Tijuana";
     private static final String DEFAULT_USUARIO = "root";
-    private static final String DEFAULT_CONTRASENA = "root";
+    private static final String DEFAULT_CONTRASENA = "Vico2026";
 
     private static String obtenerPropiedad(String claveEnv, String valorDefecto) {
         String valor = System.getenv(claveEnv);
