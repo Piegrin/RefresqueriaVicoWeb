@@ -13,7 +13,7 @@ import java.io.IOException;
 import java.io.PrintWriter;
 import java.util.List;
 
-@WebServlet("/api/notificaciones")
+@WebServlet(urlPatterns = {"/api/notificaciones", "/api/notificaciones/*"})
 public class NotificacionServlet extends HttpServlet {
     private final NotificacionDAO notificacionDAO = new NotificacionDAO();
     private final Gson gson = new Gson();
@@ -21,35 +21,48 @@ public class NotificacionServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws IOException {
         configurarCORS(response);
-        try {
-            List<Notificacion> notificaciones = notificacionDAO.obtenerBajoStock();
-            response.setStatus(HttpServletResponse.SC_OK);
-            enviarJSON(response, gson.toJson(notificaciones));
-        } catch (Exception e) {
-            manejarError(response, HttpServletResponse.SC_INTERNAL_SERVER_ERROR,
-                    "Error al consultar notificaciones: " + e.getMessage());
-        }
+        try{
+        notificacionDAO.generarAlertasStockBajo(5);
+        List<Notificacion> notificaciones = notificacionDAO.obtenerNoLeidas();
+        response.setStatus(HttpServletResponse.SC_OK);
+        enviarJSON(response, gson.toJson(notificaciones));
+    } catch (Exception e) {
+        manejarError(response, HttpServletResponse.SC_INTERNAL_SERVER_ERROR,
+                "Error al consultar notificaciones: " + e.getMessage());
+    }
     }
 
     @Override
     protected void doPut(HttpServletRequest request, HttpServletResponse response) throws IOException {
-        configurarCORS(response);
-        Notificacion notificacion;
-        try {
-            notificacion = gson.fromJson(request.getReader(), Notificacion.class);
-            if (notificacion == null || notificacion.getNotificacionID() <= 0 ||
-                    notificacion.getLeida() == null) {
-                manejarError(response, HttpServletResponse.SC_BAD_REQUEST,
-                        "Se requieren notificacionID y leida");
-                return;
-            }
-        } catch (JsonParseException e) {
-            manejarError(response, HttpServletResponse.SC_BAD_REQUEST, "JSON de notificacion invalido");
+        String pathInfo = request.getPathInfo(); // Esperado: /{id}/leida
+
+        if (pathInfo == null) {
+            manejarError(response, HttpServletResponse.SC_BAD_REQUEST,
+                    "Ruta invalida. Use PUT /api/notificaciones/{id}/leida");
             return;
         }
+
+        String[] partes = pathInfo.split("/");
+        if (partes.length != 3 || !"leida".equals(partes[2])) {
+            manejarError(response, HttpServletResponse.SC_BAD_REQUEST,
+                    "Ruta invalida. Use PUT /api/notificaciones/{id}/leida");
+            return;
+        }
+
+        int notificacionID;
         try {
-            boolean actualizado = notificacionDAO.actualizarEstadoLectura(
-                    notificacion.getNotificacionID(), notificacion.getLeida());
+            notificacionID = Integer.parseInt(partes[1]);
+            if (notificacionID <= 0) {
+                throw new NumberFormatException();
+            }
+        } catch (NumberFormatException e) {
+            manejarError(response, HttpServletResponse.SC_BAD_REQUEST,
+                    "El ID de la notificacion debe ser un numero entero positivo");
+            return;
+        }
+
+        try {
+            boolean actualizado = notificacionDAO.marcarLeida(notificacionID);
             if (!actualizado) {
                 manejarError(response, HttpServletResponse.SC_NOT_FOUND, "Notificacion no encontrada");
                 return;
@@ -58,7 +71,7 @@ public class NotificacionServlet extends HttpServlet {
             response.setStatus(HttpServletResponse.SC_OK);
             JsonObject resultado = new JsonObject();
             resultado.addProperty("exito", true);
-            resultado.addProperty("mensaje", "Notificacion actualizada correctamente");
+            resultado.addProperty("mensaje", "Notificacion marcada como leida");
             enviarJSON(response, gson.toJson(resultado));
         } catch (Exception e) {
             manejarError(response, HttpServletResponse.SC_INTERNAL_SERVER_ERROR,
