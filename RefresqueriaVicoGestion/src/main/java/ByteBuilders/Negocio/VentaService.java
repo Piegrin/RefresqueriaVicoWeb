@@ -12,39 +12,67 @@ public class VentaService {
     private final ProductoDAO productoDAO = new ProductoDAO();
 
     /**
-     * Registra una venta si todos los productos tienen stock suficiente.
+     * Registra una venta si todos los productos estan activos y tienen stock suficiente.
      */
     public boolean registrarVenta(Venta venta) {
         if (venta == null || venta.getDetalles() == null || venta.getDetalles().isEmpty()) {
-            System.out.println("❌ No se puede registrar una venta vacía.");
             return false;
         }
 
+        double total = validarStockYCalcularTotal(venta);
+        if (total < 0) {
+            return false;
+        }
+
+        normalizarVenta(venta, total);
+        return ventaDAO.registrarVenta(venta);
+    }
+
+    private double validarStockYCalcularTotal(Venta venta) {
+        Map<Integer, Producto> productosCache = new HashMap<>();
+        Map<Integer, Integer> cantidadesPorProducto = new HashMap<>();
         double total = 0;
 
         for (DetalleVenta detalle : venta.getDetalles()) {
-            Producto producto = productoDAO.obtenerPorID(detalle.getProducto().getProductoID());
-
-            if (producto == null) {
-                System.out.println("❌ Producto no encontrado: " + detalle.getProducto().getProductoID());
-                return false;
+            if (detalle == null || detalle.getProducto() == null
+                    || detalle.getProducto().getProductoID() <= 0
+                    || detalle.getCantidad() <= 0) {
+                return -1;
             }
 
-            if (producto.getInventario() < detalle.getCantidad()) {
-                System.out.println("⚠️ No hay stock suficiente para: " + producto.getNombre());
-                return false;
+            int productoId = detalle.getProducto().getProductoID();
+            Producto producto = productosCache.computeIfAbsent(productoId, productoDAO::obtenerPorID);
+            if (producto == null || !producto.isEstaActivo()) {
+                return -1;
             }
 
-            // Calcular total (el stock se resta en VentaDAO de forma transaccional)
+            int cantidadAcumulada = cantidadesPorProducto.getOrDefault(productoId, 0) + detalle.getCantidad();
+            if (producto.getInventario() < cantidadAcumulada) {
+                return -1;
+            }
+
+            cantidadesPorProducto.put(productoId, cantidadAcumulada);
             detalle.setPrecioVenta(producto.getPrecioVenta());
             total += detalle.getPrecioVenta() * detalle.getCantidad();
         }
+        return total;
+    }
 
+    private void normalizarVenta(Venta venta, double total) {
+        String tipoVenta = valorPorDefecto(venta.getTipoVenta(), "PuntoDeVenta");
         venta.setMontoTotal(total);
-        venta.setEstado("Completada");
-        venta.setTipoVenta("PuntoDeVenta");
+        venta.setTipoVenta(tipoVenta);
+        venta.setMoneda(valorPorDefecto(venta.getMoneda(), "MXN"));
+        venta.setEstado(valorPorDefecto(venta.getEstado(), "Completada"));
+        if ("PuntoDeVenta".equalsIgnoreCase(tipoVenta)) {
+            venta.setMetodoPago("Efectivo");
+        } else {
+            venta.setMetodoPago(valorPorDefecto(venta.getMetodoPago(), "Efectivo"));
+        }
+    }
 
-        return ventaDAO.registrarVenta(venta);
+    private String valorPorDefecto(String valor, String porDefecto) {
+        return (valor == null || valor.trim().isEmpty()) ? porDefecto : valor.trim();
     }
 
     /**

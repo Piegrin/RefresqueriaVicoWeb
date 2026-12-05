@@ -13,6 +13,7 @@ public class Venta {
     private double montoEntregado;
     private double cambio;
     private String moneda;
+    private String metodoPago;
     private Timestamp fechaCreacion;
     private List<DetalleVenta> detalles;
 
@@ -80,6 +81,9 @@ public class Venta {
 
     public String getMoneda() { return moneda; }
     public void setMoneda(String moneda) { this.moneda = moneda; }
+
+    public String getMetodoPago() { return metodoPago; }
+    public void setMetodoPago(String metodoPago) { this.metodoPago = metodoPago; }
 
     public Timestamp getFechaCreacion() {
         return fechaCreacion;
