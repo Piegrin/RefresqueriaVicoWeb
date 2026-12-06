@@ -132,10 +132,7 @@
                     </div>
                     <div>
                         <label class="block text-sm font-bold text-gray-700 mb-1">Método</label>
-                        <select id="metodoPago" class="w-full border border-gray-300 rounded-xl px-4 py-2 focus:ring-yellow-500 focus:border-yellow-500">
-                            <option value="Efectivo">Efectivo</option>
-                            <option value="Tarjeta">Tarjeta</option>
-                        </select>
+                        <input type="text" id="metodoPago" value="Efectivo" readonly class="w-full border border-gray-200 bg-gray-100 rounded-xl px-4 py-2 text-gray-700 font-semibold cursor-not-allowed">
                     </div>
                 </div>
 
@@ -143,7 +140,7 @@
                     <label class="block text-sm font-bold text-gray-700 mb-1">Monto entregado</label>
                     <div class="relative">
                         <span class="absolute left-3 top-2 text-gray-500 font-bold">$</span>
-                        <input type="number" id="montoEntregado" class="w-full pl-8 pr-4 py-2 border border-gray-300 rounded-xl focus:ring-yellow-500 text-lg font-bold" oninput="calcularCambio()" placeholder="0.00">
+                        <input type="number" id="montoEntregado" min="0" step="0.01" class="w-full pl-8 pr-4 py-2 border border-gray-300 rounded-xl focus:ring-yellow-500 text-lg font-bold" oninput="calcularCambio()" placeholder="0.00">
                     </div>
                 </div>
 
@@ -183,6 +180,7 @@
             const categoria = document.getElementById("categoria").value;
 
             const filtrados = productosCargados.filter(p => {
+                if (p.estaActivo === false) return false;
                 const nombreCat = (p.categoria && p.categoria.nombreCategoria) ? p.categoria.nombreCategoria : (p.categoria || "");
                 const coincideNombre = p.nombre.toLowerCase().includes(texto);
                 const coincideCategoria = !categoria || nombreCat === categoria;
@@ -196,7 +194,7 @@
             const lista = document.getElementById("lista-productos");
             lista.innerHTML = "";
 
-            if(listaProductos.length === 0) {
+            if (listaProductos.length === 0) {
                 lista.innerHTML = "<p class='col-span-full text-center text-gray-500 mt-10'>No se encontraron productos.</p>";
                 return;
             }
@@ -204,19 +202,30 @@
             listaProductos.forEach(producto => {
                 const id = producto.productoID || producto.id;
                 const nombre = producto.nombre;
-                const precio = producto.precio || producto.precioVenta;
+                const precio = Number(producto.precio || producto.precioVenta || 0);
+                const stock = Number(producto.inventario ?? 0);
+                const agotado = stock <= 0;
                 const imgUrl = producto.urlImagen || 'https://images.unsplash.com/photo-1622483767028-3f66f32aef97?w=500';
 
                 const div = document.createElement("div");
-                div.className = "bg-white border border-gray-200 rounded-xl p-4 cursor-pointer hover:shadow-md hover:border-yellow-400 transition flex flex-col items-center text-center group";
-                div.onclick = () => agregarProducto({id, nombre, precio});
+                div.className = `bg-white border border-gray-200 rounded-xl p-4 transition flex flex-col items-center text-center group ${
+                    agotado ? "opacity-50 cursor-not-allowed" : "cursor-pointer hover:shadow-md hover:border-yellow-400"
+                }`;
+                if (!agotado) {
+                    div.onclick = () => agregarProducto({ id, nombre, precio, stock });
+                }
+
+                const stockBadge = agotado
+                    ? `<span class="text-xs font-bold text-red-600 mt-1">Agotado</span>`
+                    : `<span class="text-xs font-medium text-gray-500 mt-1">Stock: ${stock}</span>`;
 
                 div.innerHTML = `
                     <div class="h-20 w-20 mb-3 flex items-center justify-center overflow-hidden">
                         <img src="${imgUrl}" class="h-full object-contain group-hover:scale-110 transition-transform">
                     </div>
-                    <h3 class="text-sm font-bold text-gray-800 line-clamp-2 leading-tight">${nombre}</h3>
+                    <h3 class="text-sm font-bold text-gray-800 line-clamp-2 leading-tight">${escaparHtml(nombre)}</h3>
                     <p class="text-yellow-600 font-black mt-1">$${precio.toFixed(2)}</p>
+                    ${stockBadge}
                 `;
                 lista.appendChild(div);
             });
@@ -224,6 +233,11 @@
 
         function agregarProducto(producto) {
             const existente = venta.find(p => p.id === producto.id);
+            const cantidadActual = existente ? existente.cantidad : 0;
+            if (producto.stock <= 0 || cantidadActual + 1 > producto.stock) {
+                Swal.fire('Stock insuficiente', `Solo hay ${producto.stock} unidad(es) disponibles de ${producto.nombre}.`, 'warning');
+                return;
+            }
             if (existente) {
                 existente.cantidad += 1;
             } else {
@@ -311,10 +325,14 @@
             return venta.reduce((sum, item) => sum + item.precio * item.cantidad, 0);
         }
 
+        function calcularTotalMoneda(totalBase, moneda) {
+            const convertido = moneda === "USD" ? totalBase / TIPO_CAMBIO : totalBase;
+            return Number(convertido.toFixed(2));
+        }
+
         function actualizarModalTotal() {
             const moneda = document.getElementById("monedaVenta").value;
-            const total = calcularTotal();
-            const totalEnMoneda = moneda === "USD" ? (total / TIPO_CAMBIO) : total;
+            const totalEnMoneda = calcularTotalMoneda(calcularTotal(), moneda);
             document.getElementById("modalTotal").textContent = totalEnMoneda.toFixed(2);
             calcularCambio();
         }
@@ -322,8 +340,7 @@
         function calcularCambio() {
             const moneda = document.getElementById("monedaVenta").value;
             const monto = parseFloat(document.getElementById("montoEntregado").value) || 0;
-            const total = calcularTotal();
-            const totalEnMoneda = moneda === "USD" ? (total / TIPO_CAMBIO) : total;
+            const totalEnMoneda = calcularTotalMoneda(calcularTotal(), moneda);
             const cambio = monto - totalEnMoneda;
             document.getElementById("cambio").textContent = cambio >= 0 ? cambio.toFixed(2) : "0.00";
         }
@@ -332,21 +349,28 @@
             const monto = parseFloat(document.getElementById("montoEntregado").value) || 0;
             const totalBase = calcularTotal();
             const moneda = document.getElementById("monedaVenta").value;
-            const total = moneda === "USD" ? totalBase / TIPO_CAMBIO : totalBase;
+            const total = calcularTotalMoneda(totalBase, moneda);
 
             if (monto < total) {
                 Swal.fire('Monto insuficiente', 'El efectivo entregado no cubre el total.', 'error');
                 return;
             }
 
+            const empleadoID = parseInt(sessionStorage.getItem("usuarioID") || "0", 10);
+            const empleadoNombre = sessionStorage.getItem("nombre") || "Mostrador";
+            const itemsVendidos = venta.map(item => ({ ...item }));
+            const cambioFinal = Number((monto - total).toFixed(2));
+
             const ventaEnviar = {
-                montoEntregado: monto,
-                cambio: Number((monto - total).toFixed(2)),
+                empleado: empleadoID > 0 ? { usuarioID: empleadoID } : null,
+                montoEntregado: Number(monto.toFixed(2)),
+                cambio: cambioFinal,
                 moneda: moneda,
+                metodoPago: "Efectivo",
                 montoTotal: Number(totalBase.toFixed(2)),
                 tipoVenta: "PuntoDeVenta",
                 estado: "Completada",
-                detalles: venta.map(item => ({
+                detalles: itemsVendidos.map(item => ({
                     producto: { productoID: item.id },
                     cantidad: item.cantidad,
                     precioVenta: Number(item.precio.toFixed(2))
@@ -367,21 +391,97 @@
                 }
 
                 const data = await response.json();
-                Swal.fire({
-                    title: '¡Venta Exitosa!',
-                    text: 'Cambio a entregar: $' + (monto - total).toFixed(2),
-                    icon: 'success',
-                    confirmButtonColor: '#eab308'
-                }).then(() => {
-                    venta.length = 0;
-                    renderizarVenta();
-                    cerrarModal();
-                    document.getElementById('montoEntregado').value = '';
-                    cargarProductos(); // Recargar productos para actualizar stock
+                venta.length = 0;
+                renderizarVenta();
+                cerrarModal();
+                document.getElementById('montoEntregado').value = '';
+                cargarProductos();
+
+                mostrarRecibo({
+                    folio: data.ventaID,
+                    fecha: new Date().toLocaleString(),
+                    empleado: empleadoNombre,
+                    moneda: moneda,
+                    metodoPago: "Efectivo",
+                    total: total,
+                    montoEntregado: monto,
+                    cambio: cambioFinal,
+                    items: itemsVendidos
                 });
             } catch (error) {
                 Swal.fire('Error de conexión', error.message, 'error');
             }
+        }
+
+        function escaparHtml(texto) {
+            return String(texto ?? "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
+
+        function construirHtmlRecibo(recibo) {
+            const filas = recibo.items.map(item =>
+                `<tr>
+                    <td style="padding:4px 0;">${item.cantidad}x ${escaparHtml(item.nombre)}</td>
+                    <td style="padding:4px 0;text-align:right;">$${(item.precio * item.cantidad).toFixed(2)}</td>
+                </tr>`
+            ).join("");
+
+            return `
+                <div style="text-align:left;font-family:monospace;font-size:13px;color:#111827;">
+                    <div style="text-align:center;border-bottom:1px dashed #9ca3af;padding-bottom:8px;margin-bottom:8px;">
+                        <strong style="font-size:15px;">REFRESQUERIA VICO</strong><br>
+                        <span>Folio: #${escaparHtml(recibo.folio)}</span><br>
+                        <span>${escaparHtml(recibo.fecha)}</span><br>
+                        <span>Atendio: ${escaparHtml(recibo.empleado)}</span><br>
+                        <span>Pago: ${escaparHtml(recibo.metodoPago)} (${escaparHtml(recibo.moneda)})</span>
+                    </div>
+                    <table style="width:100%;border-collapse:collapse;border-bottom:1px dashed #9ca3af;margin-bottom:8px;">
+                        ${filas}
+                    </table>
+                    <div style="display:flex;justify-content:space-between;font-weight:bold;">
+                        <span>TOTAL (${escaparHtml(recibo.moneda)}):</span>
+                        <span>$${recibo.total.toFixed(2)}</span>
+                    </div>
+                    <div style="display:flex;justify-content:space-between;">
+                        <span>Recibido:</span>
+                        <span>$${recibo.montoEntregado.toFixed(2)}</span>
+                    </div>
+                    <div style="display:flex;justify-content:space-between;font-weight:bold;">
+                        <span>Cambio:</span>
+                        <span>$${recibo.cambio.toFixed(2)}</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        function mostrarRecibo(recibo) {
+            const htmlRecibo = construirHtmlRecibo(recibo);
+            Swal.fire({
+                title: 'Venta Exitosa',
+                html: htmlRecibo,
+                icon: 'success',
+                showCancelButton: true,
+                confirmButtonColor: '#111827',
+                cancelButtonColor: '#6b7280',
+                confirmButtonText: 'Imprimir Recibo',
+                cancelButtonText: 'Cerrar'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    imprimirRecibo(htmlRecibo, recibo.folio);
+                }
+            });
+        }
+
+        function imprimirRecibo(htmlRecibo, folio) {
+            const win = window.open('', '_blank', 'width=360,height=520');
+            if (!win) return;
+            win.document.write(`<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>Recibo #${escaparHtml(folio)}</title></head><body style="margin:16px;">${htmlRecibo}</body></html>`);
+            win.document.close();
+            win.focus();
+            win.print();
         }
 
         window.onload = function () {
