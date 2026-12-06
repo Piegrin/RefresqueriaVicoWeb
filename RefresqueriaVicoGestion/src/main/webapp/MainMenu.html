@@ -35,6 +35,9 @@
                 <a href="MenuConsultas.html" class="flex items-center px-4 py-3 text-gray-400 hover:text-white hover:bg-gray-800 rounded-xl font-medium transition">
                     <i class="fa-solid fa-users-gear w-6"></i> Empleados
                 </a>
+                <a href="CorteCaja.html#resumenDesabasto" class="flex items-center px-4 py-3 text-gray-400 hover:text-white hover:bg-gray-800 rounded-xl font-medium transition">
+                    <i class="fa-solid fa-triangle-exclamation w-6"></i> Bajo inventario
+                    <span id="lowStockBadge" class="hidden ml-auto bg-red-500 text-white text-xs font-bold rounded-full px-2 py-1" aria-live="polite">0</span>
             </nav>
         </div>
         <div class="p-4 border-t border-gray-800">
@@ -111,6 +114,21 @@
                 </div>
             </div>
 
+            <section id="lowStockPanel" class="hidden bg-white rounded-2xl shadow-sm border border-red-200 p-6 mb-8" aria-labelledby="lowStockTitle">
+                <div class="flex items-start gap-4">
+                    <div class="h-12 w-12 shrink-0 bg-red-100 text-red-600 rounded-full flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <h2 id="lowStockTitle" class="text-xl font-black text-gray-900">Alerta de bajo inventario</h2>
+                        <p id="lowStockSummary" class="text-sm text-red-700 mt-1" role="status"></p>
+                        <p id="lowStockError" class="hidden text-sm text-red-700 mt-2" role="alert"></p>
+                        <ul id="lowStockList" class="mt-4 divide-y divide-gray-100"></ul>
+                    </div>
+                </div>
+            </section>
+
+
             <!-- Panel Central Simulado -->
             <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 text-center mt-4">
                 <img src="Images/VicoLogo.svg" alt="Refresquería Vico" class="h-32 mx-auto mb-6 opacity-80" onerror="this.src='https://images.unsplash.com/photo-1622483767028-3f66f32aef97?w=500'; this.classList.add('rounded-full', 'object-cover', 'w-32')">
@@ -125,7 +143,78 @@
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             verificarAcceso(['Administrador']);
+            cargarNotificacionesStock();
         });
+
+        async function cargarNotificacionesStock() {
+            const panel = document.getElementById('lowStockPanel');
+            const list = document.getElementById('lowStockList');
+            const summary = document.getElementById('lowStockSummary');
+            const error = document.getElementById('lowStockError');
+            try {
+                const response = await fetch('api/notificaciones');
+                if (!response.ok) throw new Error('No se pudieron cargar las notificaciones.');
+                const notificaciones = await response.json();
+                const pendientes = notificaciones.filter(n => !n.leida);
+                const badge = document.getElementById('lowStockBadge');
+
+                panel.classList.toggle('hidden', notificaciones.length === 0);
+                badge.textContent = String(notificaciones.length);
+                badge.classList.toggle('hidden', notificaciones.length === 0);
+                summary.textContent = `${notificaciones.length} producto(s) activo(s) con 5 unidades o menos. ${pendientes.length} notificacion(es) sin leer.`;
+                list.replaceChildren();
+                notificaciones.forEach(notificacion => {
+                    const item = document.createElement('li');
+                    item.className = 'py-3 flex flex-wrap items-center justify-between gap-3';
+                    const detail = document.createElement('div');
+                    detail.className = 'min-w-0';
+                    const name = document.createElement('p');
+                    name.className = 'font-bold text-gray-800';
+                    name.textContent = notificacion.nombreProducto || notificacion.mensaje;
+                    const quantity = document.createElement('p');
+                    quantity.className = 'text-sm text-gray-500';
+                    quantity.textContent = `Inventario actual: ${notificacion.inventario}`;
+                    detail.append(name, quantity);
+                    item.append(detail);
+
+                    if (!notificacion.leida) {
+                        const button = document.createElement('button');
+                        button.type = 'button';
+                        button.className = 'text-sm font-semibold text-blue-700 hover:text-blue-900';
+                        button.textContent = 'Marcar como leída';
+                        button.addEventListener('click', () => marcarNotificacionLeida(notificacion.notificacionID));
+                        item.append(button);
+                    } else {
+                        const read = document.createElement('span');
+                        read.className = 'text-xs text-gray-500';
+                        read.textContent = 'Leída';
+                        item.append(read);
+                    }
+                    list.append(item);
+                });
+                error.classList.add('hidden');
+            } catch (e) {
+                panel.classList.remove('hidden');
+                error.textContent = e.message || 'Ocurrió un error al consultar las notificaciones.';
+                error.classList.remove('hidden');
+            }
+        }
+
+        async function marcarNotificacionLeida(notificacionID) {
+            try {
+                const response = await fetch('api/notificaciones', {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ notificacionID, leida: true })
+                });
+                if (!response.ok) throw new Error('No se pudo marcar la notificación como leída.');
+                await cargarNotificacionesStock();
+            } catch (e) {
+                const error = document.getElementById('lowStockError');
+                error.textContent = e.message || 'Ocurrió un error al actualizar la notificación.';
+                error.classList.remove('hidden');
+            }
+        }
     </script>
 </body>
 </html>
