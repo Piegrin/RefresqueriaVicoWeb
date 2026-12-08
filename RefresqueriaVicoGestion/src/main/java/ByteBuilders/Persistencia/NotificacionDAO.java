@@ -1,7 +1,7 @@
 package ByteBuilders.Persistencia;
 
-import ByteBuilders.Entidad.Notificacion;
 
+import ByteBuilders.Entidad.Notificacion;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -9,7 +9,7 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
-import static ByteBuilders.Persistencia.ConexionBD.obtenerConexion;
+
 
 
 public class NotificacionDAO {
@@ -28,7 +28,7 @@ public class NotificacionDAO {
         }
     }
 
-    public List<Notificacion> obtenerNoLeidas() throws SQLException{
+    public List<Notificacion> obtenerNoLeidas() throws SQLException {
         String sql = "SELECT n.NotificacionID, n.ProductoID, p.Nombre, p.Inventario, " +
                 "n.Tipo, n.Mensaje, n.Leida, n.FechaCreacion " +
                 "FROM Notificaciones n " +
@@ -69,13 +69,11 @@ public class NotificacionDAO {
 
 
     private Connection obtenerConexion() throws SQLException {
-        Connection conn = obtenerConexion();
+        Connection conn = ConexionBD.obtenerConexion();
         if (conn == null) {
             throw new SQLException("No se pudo establecer conexion con la base de datos");
         }
         return conn;
     }
-
-
-
 }
+

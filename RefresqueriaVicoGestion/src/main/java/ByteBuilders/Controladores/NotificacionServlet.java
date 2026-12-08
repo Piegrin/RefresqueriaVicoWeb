@@ -13,7 +13,7 @@ import java.io.IOException;
 import java.io.PrintWriter;
 import java.util.List;
 
-@WebServlet(urlPatterns = {"/api/notificaciones", "/api/notificaciones/*"})
+@WebServlet(urlPatterns = {"/notificaciones", "/notificaciones/*"})
 public class NotificacionServlet extends HttpServlet {
     private final NotificacionDAO notificacionDAO = new NotificacionDAO();
     private final Gson gson = new Gson();

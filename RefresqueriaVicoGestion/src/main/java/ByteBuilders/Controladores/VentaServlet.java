@@ -1,6 +1,7 @@
 package ByteBuilders.Controladores;
 
 import ByteBuilders.Negocio.VentaService;
+import ByteBuilders.Persistencia.NotificacionDAO;
 import ByteBuilders.Entidad.Venta;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
@@ -14,6 +15,7 @@ import java.util.List;
 @WebServlet("/api/ventas/*")
 public class VentaServlet extends HttpServlet {
     private final VentaService ventaService = new VentaService();
+    private final NotificacionDAO   notificacionDAO = new NotificacionDAO();
     private final Gson gson = new Gson();
 
     @Override
@@ -53,6 +55,11 @@ public class VentaServlet extends HttpServlet {
             }
             boolean resultado = ventaService.realizarVenta(venta);
             if (resultado) {
+                try {
+                    notificacionDAO.generarAlertasStockBajo(5);
+                } catch (Exception ex) {
+                    System.err.println("ADVERTENCIA VentaServlet: no se pudieron generar alertas de stock bajo: " + ex.getMessage());
+                }
                 response.setStatus(HttpServletResponse.SC_CREATED);
                 JsonObject json = new JsonObject();
                 json.addProperty("exito", true);

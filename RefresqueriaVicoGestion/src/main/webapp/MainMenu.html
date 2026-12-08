@@ -38,6 +38,7 @@
                 <a href="CorteCaja.html#resumenDesabasto" class="flex items-center px-4 py-3 text-gray-400 hover:text-white hover:bg-gray-800 rounded-xl font-medium transition">
                     <i class="fa-solid fa-triangle-exclamation w-6"></i> Bajo inventario
                     <span id="lowStockBadge" class="hidden ml-auto bg-red-500 text-white text-xs font-bold rounded-full px-2 py-1" aria-live="polite">0</span>
+                </a>
             </nav>
         </div>
         <div class="p-4 border-t border-gray-800">
@@ -114,19 +115,33 @@
                 </div>
             </div>
 
-            <section id="lowStockPanel" class="hidden bg-white rounded-2xl shadow-sm border border-red-200 p-6 mb-8" aria-labelledby="lowStockTitle">
-                <div class="flex items-start gap-4">
-                    <div class="h-12 w-12 shrink-0 bg-red-100 text-red-600 rounded-full flex items-center justify-center text-xl">
-                        <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+            <!-- Panel de Alertas de Bajo Inventario -->
+            <section id="panelBajoInventario" class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-gray-100 pb-4 mb-4">
+                    <div class="flex items-center space-x-3">
+                        <div class="h-11 w-11 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center text-xl">
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-lg font-bold text-gray-900">Alertas de Bajo Inventario</h2>
+                            <p class="text-sm text-gray-500" id="subtituloAlertas">Consultando existencias en tiempo real...</p>
+                        </div>
                     </div>
-                    <div class="min-w-0 flex-1">
-                        <h2 id="lowStockTitle" class="text-xl font-black text-gray-900">Alerta de bajo inventario</h2>
-                        <p id="lowStockSummary" class="text-sm text-red-700 mt-1" role="status"></p>
-                        <p id="lowStockError" class="hidden text-sm text-red-700 mt-2" role="alert"></p>
-                        <ul id="lowStockList" class="mt-4 divide-y divide-gray-100"></ul>
+                    <div class="flex items-center space-x-2">
+                        <button onclick="cargarAlertasInventario()" class="px-3 py-2 text-sm font-medium text-gray-600 bg-gray-100 hover:bg-gray-200 rounded-xl transition">
+                            <i class="fa-solid fa-rotate-right mr-1"></i> Actualizar
+                        </button>
+                        <a href="ConsultaProd.html" class="px-4 py-2 text-sm font-bold text-gray-900 bg-yellow-400 hover:bg-yellow-500 rounded-xl transition">
+                            <i class="fa-solid fa-boxes-stacked mr-1"></i> Ir a Inventario
+                        </a>
                     </div>
                 </div>
+
+                <div id="listaAlertasInventario" class="space-y-3">
+                    <!-- Alertas renderizadas dinámicamente -->
+                </div>
             </section>
+
 
 
             <!-- Panel Central Simulado -->
@@ -141,78 +156,89 @@
 
     <script src="js/auth-guard.js"></script>
     <script>
+       const PRODUCTOS_API_URL = 'api/productos';
+       const LIMITE_BAJO_INVENTARIO = 5;
         document.addEventListener('DOMContentLoaded', () => {
-            verificarAcceso(['Administrador']);
+            if(!verificarAcceso(['Administrador'])) return;
             cargarNotificacionesStock();
         });
 
-        async function cargarNotificacionesStock() {
-            const panel = document.getElementById('lowStockPanel');
-            const list = document.getElementById('lowStockList');
-            const summary = document.getElementById('lowStockSummary');
-            const error = document.getElementById('lowStockError');
-            try {
-                const response = await fetch('api/notificaciones');
-                if (!response.ok) throw new Error('No se pudieron cargar las notificaciones.');
-                const notificaciones = await response.json();
-                const pendientes = notificaciones.filter(n => !n.leida);
-                const badge = document.getElementById('lowStockBadge');
-
-                panel.classList.toggle('hidden', notificaciones.length === 0);
-                badge.textContent = String(notificaciones.length);
-                badge.classList.toggle('hidden', notificaciones.length === 0);
-                summary.textContent = `${notificaciones.length} producto(s) activo(s) con 5 unidades o menos. ${pendientes.length} notificacion(es) sin leer.`;
-                list.replaceChildren();
-                notificaciones.forEach(notificacion => {
-                    const item = document.createElement('li');
-                    item.className = 'py-3 flex flex-wrap items-center justify-between gap-3';
-                    const detail = document.createElement('div');
-                    detail.className = 'min-w-0';
-                    const name = document.createElement('p');
-                    name.className = 'font-bold text-gray-800';
-                    name.textContent = notificacion.nombreProducto || notificacion.mensaje;
-                    const quantity = document.createElement('p');
-                    quantity.className = 'text-sm text-gray-500';
-                    quantity.textContent = `Inventario actual: ${notificacion.inventario}`;
-                    detail.append(name, quantity);
-                    item.append(detail);
-
-                    if (!notificacion.leida) {
-                        const button = document.createElement('button');
-                        button.type = 'button';
-                        button.className = 'text-sm font-semibold text-blue-700 hover:text-blue-900';
-                        button.textContent = 'Marcar como leída';
-                        button.addEventListener('click', () => marcarNotificacionLeida(notificacion.notificacionID));
-                        item.append(button);
-                    } else {
-                        const read = document.createElement('span');
-                        read.className = 'text-xs text-gray-500';
-                        read.textContent = 'Leída';
-                        item.append(read);
-                    }
-                    list.append(item);
-                });
-                error.classList.add('hidden');
-            } catch (e) {
-                panel.classList.remove('hidden');
-                error.textContent = e.message || 'Ocurrió un error al consultar las notificaciones.';
-                error.classList.remove('hidden');
-            }
+        function obtenereExistencias(producto){
+            const valor = producto.inventario ?? producto.stock ?? 0;
+            const numero = Number(valor);
+            return Number.isNaN(numero) ? 0 : numero;
         }
 
-        async function marcarNotificacionLeida(notificacionID) {
-            try {
-                const response = await fetch('api/notificaciones', {
-                    method: 'PUT',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ notificacionID, leida: true })
-                });
-                if (!response.ok) throw new Error('No se pudo marcar la notificación como leída.');
-                await cargarNotificacionesStock();
-            } catch (e) {
-                const error = document.getElementById('lowStockError');
-                error.textContent = e.message || 'Ocurrió un error al actualizar la notificación.';
-                error.classList.remove('hidden');
+        function escaparHtml(texto){
+            const div = document.createElement('div');
+            div.textContent = texto ?? 'Producto sin nombre';
+            return div.innerHTML;
+        }
+
+        async function cargarAlertasInventario(){
+            const contenedor = document.getElementById('listaAlertasInventario');
+            const subtitulo = document.getElementById('subtituloAlertas');
+            const badge = document.getElementById('badgeBajoInventario');
+
+            try{
+                const res = await fetch(PRODUCTOS_API_URL);
+                if (!res.ok) throw new Error('No se pudo consultar el inventario');
+                const productos = await res.json();
+
+                const bajos = productos.
+                    filter(p => obtenerExistencias(p) <= LIMITE_BAJO_INVENTARIO)
+                    .sort((a, b) => obtenerExistencias(a) - obtenerExistencias(b));
+
+                const agotados = bajos.filter(p => obtenerExistencias(p) === 0).length;
+
+                if (bajos.length > 0){
+                    badge.textContent = bajos.length;
+                    badge.classList.remove('hidden');
+                    subtitulo.textContent = `${bajos.length} producto(s) con ${LIMITE_BAJO_INVENTARIO} unidades o menos (${agotados} agotado(s)).`;
+                } else{
+                    badge.classList.add('hidden');
+                    subtitulo.textContent = `Todos los productos superan las ${LIMITE_BAJO_INVENTARIO} unidades en existencia.`;
+                    contenedor.innerHTML = `
+                        <div class="flex items-center p-4 rounded-xl bg-green-50 text-green-700 border border-green-100">
+                            <i class="fa-solid fa-circle-check text-xl mr-3"></i>
+                            <span class="text-sm font-medium">Sin alertas pendientes. El inventario se encuentra en niveles óptimos.</span>
+                        </div>
+                    `;
+                    return;
+                }
+                contenedor.innerHTML = bajos.map(p => {
+                    const existencias = obtenerExistencias(p);
+                    const esAgotado = existencias === 0;
+                    const etiquetaStock = esAgotado
+                        ? `<span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-red-100 text-red-700">Agotado (0)</span>`
+                        : `<span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-100 text-amber-700">${existencias} unidad(es)</span>`;
+
+                    return `
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl border ${esAgotado ? 'border-red-200 bg-red-50/40' : 'border-amber-200 bg-amber-50/40'}">
+                            <div class="flex items-center space-x-3">
+                                <i class="fa-solid ${esAgotado ? 'fa-circle-xmark text-red-500' : 'fa-box-open text-amber-500'} text-lg"></i>
+                                <div>
+                                    <p class="font-bold text-gray-900">${escaparHtml(p.nombre)}</p>
+                                    <p class="text-xs text-gray-500">${esAgotado ? 'Requiere reposición inmediata' : 'Nivel crítico de inventario'}</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-3">
+                                ${etiquetaStock}
+                                <a href="ConsultaProd.html" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-gray-900 text-white hover:bg-gray-800 transition">
+                                    Reabastecer
+                                </a>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            } catch (error){
+                console.error(error);
+                subtitulo.textContent = 'No fue posible cargar las alertas de inventario.';
+                contenedor.innerHTML = `
+                    <div class="p-4 rounded-xl bg-red-50 text-red-600 text-sm border border-red-100">
+                        Error al consultar <code>api/productos</code>. Verifica la conexión con el servidor.
+                    </div>
+                `;
             }
         }
     </script>

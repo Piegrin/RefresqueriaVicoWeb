@@ -92,24 +92,25 @@
             </div>
         </div>
 
-        <section id="resumenDesabasto" class="px-8 pb-5" aria-labelledby="stockSummaryTitle">
-            <div class="bg-red-50 rounded-2xl p-5 border border-red-200">
-                <div class="flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                        <h3 id="stockSummaryTitle" class="text-lg font-bold text-red-900">
-                            <i class="fa-solid fa-triangle-exclamation mr-2" aria-hidden="true"></i>
-                            Resumen de desabasto para cierre de turno
-                        </h3>
-                        <p id="stockSummaryCounts" class="text-sm text-red-800 mt-1" role="status">Consultando inventario...</p>
+        <!-- Resumen de Desabasto -->
+        <div id="resumenDesabasto" class="px-8 pb-4 hidden">
+            <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div class="flex items-start space-x-3">
+                    <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center text-lg shrink-0">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
                     </div>
-                    <a href="ConsultaProd.html" class="text-sm font-semibold text-red-800 hover:text-red-950">
-                        Revisar inventario <i class="fa-solid fa-arrow-right ml-1" aria-hidden="true"></i>
-                    </a>
+                    <div>
+                        <p class="text-sm font-bold text-amber-900" id="tituloDesabasto">Alertas de bajo inventario</p>
+                        <div id="listaDesabasto" class="flex flex-wrap gap-2 mt-2">
+                            <!-- Etiquetas de productos con bajo inventario -->
+                        </div>
+                    </div>
                 </div>
-                <p id="stockSummaryError" class="hidden text-sm text-red-800 mt-3" role="alert"></p>
-                <ul id="stockSummaryList" class="mt-3 max-h-36 overflow-y-auto divide-y divide-red-100"></ul>
+                <a href="ConsultaProd.html" class="bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold px-4 py-2 rounded-xl transition shrink-0 text-center">
+                    Reabastecer en Inventario
+                </a>
             </div>
-        </section>
+        </div>
 
 
 
@@ -140,6 +141,8 @@
     <script src="js/auth-guard.js"></script>
     <script>
         const API_URL = 'api/ventas';
+        const PRODUCTOS_API_URL ='api/productos'
+        const LIMITE_BAJO_INVENTARIO=5;
 
         document.addEventListener('DOMContentLoaded', () => {
             if (!verificarAcceso(['Administrador'])) return;
@@ -151,7 +154,19 @@
             cerrarSesionCompleta();
         }
 
+        function obtenerExistencias(producto) {
+            const valor = producto.inventario ?? producto.stock ?? 0;
+            const numero = Number(valor);
+            return Number.isNaN(numero) ? 0 : numero;
+        }
+        function escaparHtml(texto) {
+            const div = document.createElement('div');
+            div.textContent = texto ?? 'Producto sin nombre';
+            return div.innerHTML;
+        }
+
         async function cargarHistorial() {
+            let totalAcumulado=0;
             try {
                 const res = await fetch(API_URL);
                 if (!res.ok) throw new Error("Error al obtener las ventas");
@@ -163,6 +178,7 @@
                 let totalAcumuladoMXN = 0; let totalAcumuladoUSD = 0;
 
                 ventas.forEach(v => {
+                    totalAcumulado += Number(v.montoTotal || 0);
                     if ((v.moneda || "MXN") === "MXN") { totalAcumuladoMXN += v.montoTotal; } else { totalAcumuladoUSD += (v.montoEntregado - v.cambio); }
 
                     const tr = document.createElement("tr");
@@ -211,45 +227,110 @@
         }
 
         async function cargarResumenDesabasto() {
-            const counts = document.getElementById('stockSummaryCounts');
-            const list = document.getElementById('stockSummaryList');
-            const error = document.getElementById('stockSummaryError');
-            try {
-                const response = await fetch(NOTIFICATIONS_API_URL);
-                if (!response.ok) throw new Error('No se pudo consultar el inventario bajo.');
-                const notificaciones = await response.json();
-                const agotados = notificaciones.filter(n => n.inventario === 0).length;
-                counts.textContent = `${notificaciones.length} producto(s) con inventario de 5 unidades o menos; ${agotados} agotado(s).`;
-                list.replaceChildren();
+            const contenedor = document.getElementById('resumenDesabasto');
+            const titulo = document.getElementById('tituloDesabasto');
+            const lista = document.getElementById('listaDesabasto');
 
-                if (notificaciones.length === 0) {
-                    const empty = document.createElement('li');
-                    empty.className = 'py-2 text-sm text-green-800';
-                    empty.textContent = 'Sin productos con bajo inventario al momento del cierre.';
-                    list.append(empty);
-                } else {
-                    notificaciones.forEach(notificacion => {
-                        const item = document.createElement('li');
-                        item.className = 'py-2 flex items-center justify-between gap-3 text-sm';
-                        const name = document.createElement('span');
-                        name.className = 'font-semibold text-gray-800';
-                        name.textContent = notificacion.nombreProducto || notificacion.mensaje;
-                        const quantity = document.createElement('span');
-                        quantity.className = notificacion.inventario === 0
-                            ? 'font-bold text-red-800'
-                            : 'font-semibold text-red-700';
-                        quantity.textContent = notificacion.inventario === 0
-                            ? 'Agotado'
-                            : `${notificacion.inventario} unidades`;
-                        item.append(name, quantity);
-                        list.append(item);
-                    });
+            try {
+                const res = await fetch(PRODUCTOS_API_URL);
+                if (!res.ok) throw new Error('Error al consultar productos');
+                const productos = await res.json();
+
+                const bajos = productos
+                    .filter(p => obtenerExistencias(p) <= LIMITE_BAJO_INVENTARIO)
+                    .sort((a, b) => obtenerExistencias(a) - obtenerExistencias(b));
+
+                if (bajos.length === 0) {
+                    contenedor.classList.add('hidden');
+                    return;
                 }
-                error.classList.add('hidden');
+
+                const agotados = bajos.filter(p => obtenerExistencias(p) === 0).length;
+                titulo.textContent = `Bajo inventario: ${bajos.length} producto(s) con ${LIMITE_BAJO_INVENTARIO} unidades o menos (${agotados} agotado(s))`;
+
+                lista.innerHTML = bajos.map(p => {
+                    const existencias = obtenerExistencias(p);
+                    const claseBadge = existencias === 0
+                        ? 'bg-red-100 text-red-700 border-red-200'
+                        : 'bg-white text-amber-800 border-amber-200';
+                    const textoStock = existencias === 0 ? 'Agotado' : `${existencias} u.`;
+
+                    return `
+                        <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-medium border ${claseBadge}">
+                            ${escaparHtml(p.nombre)} <strong class="ml-1">(${textoStock})</strong>
+                        </span>
+                    `;
+                }).join('');
+
+                contenedor.classList.remove('hidden');
             } catch (e) {
-                counts.textContent = 'No fue posible generar el resumen de desabasto.';
-                error.textContent = e.message || 'Ocurrió un error al consultar el inventario.';
-                error.classList.remove('hidden');
+                console.error(e);
+            }
+        }
+
+        async function cargarHistorial() {
+            try {
+                const res = await fetch(API_URL);
+                if (!res.ok) throw new Error("Error al obtener las ventas");
+                const ventas = await res.json();
+
+                const tbody = document.getElementById("tablaVentas");
+                tbody.innerHTML = "";
+
+                let totalAcumuladoMXN = 0;
+                let totalAcumuladoUSD = 0;
+
+                ventas.forEach(v => {
+                    if ((v.moneda || "MXN") === "MXN") {
+                        totalAcumuladoMXN += v.montoTotal;
+                    } else {
+                        totalAcumuladoUSD += (v.montoEntregado - v.cambio);
+                    }
+
+                    const tr = document.createElement("tr");
+                    tr.className = "hover:bg-gray-50 transition";
+
+                    const fecha = new Date(v.fechaCreacion).toLocaleString();
+                    const clienteStr = v.cliente ? v.cliente.nombre : "Mostrador";
+                    const empleadoStr = v.empleado ? v.empleado.nombre : "Sistema";
+
+                    // Manejo de nulos (viejas ventas antes del alter table)
+                    const moneda = v.moneda || "MXN";
+                    const entregado = v.montoEntregado ? v.montoEntregado.toFixed(2) : v.montoTotal.toFixed(2);
+                    const cambio = v.cambio ? v.cambio.toFixed(2) : "0.00";
+
+                    tr.innerHTML = `
+                        <td class="py-4 px-6">
+                            <span class="font-bold text-gray-800">#${v.ventaID}</span><br>
+                            <span class="text-xs text-gray-500">${fecha}</span>
+                        </td>
+                        <td class="py-4 px-6">
+                            <span class="text-sm font-medium">Cli: ${clienteStr}</span><br>
+                            <span class="text-xs text-gray-500">Emp: ${empleadoStr}</span>
+                        </td>
+                        <td class="py-4 px-6 font-medium text-gray-600">
+                            $${entregado}
+                        </td>
+                        <td class="py-4 px-6 text-sm text-gray-500">
+                            $${cambio}
+                        </td>
+                        <td class="py-4 px-6">
+                            <span class="px-2 py-1 bg-gray-100 text-gray-600 rounded-lg text-xs font-bold">${moneda}</span>
+                        </td>
+                        <td class="py-4 px-6 text-lg font-bold text-green-600">
+                            $${v.montoTotal.toFixed(2)}
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+
+                document.getElementById("totalTransacciones").textContent = ventas.length;
+                document.getElementById("totalCaja").textContent = totalAcumuladoUSD > 0
+                    ? `$${totalAcumuladoMXN.toFixed(2)} MXN / $${totalAcumuladoUSD.toFixed(2)} USD`
+                    : `$${totalAcumuladoMXN.toFixed(2)} MXN`;
+
+            } catch (e) {
+                console.error(e);
             }
         }
 
