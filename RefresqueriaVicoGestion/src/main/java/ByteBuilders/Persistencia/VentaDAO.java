@@ -7,7 +7,7 @@ import java.util.*;
 public class VentaDAO {
 
     public boolean registrarVenta(Venta venta) {
-        String sqlVenta = "INSERT INTO Ventas (IDCliente, IDEmpleado, TipoVenta, Estado, MontoTotal, MontoEntregado, Cambio, Moneda, MetodoPago) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        String sqlVenta = "INSERT INTO Ventas (IDCliente, IDEmpleado, TipoVenta, Estado, MontoTotal, MontoEntregado, Cambio, Moneda, TipoCambio, MetodoPago) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
         String sqlDetalle = "INSERT INTO DetallesVenta (VentaID, ProductoID, Cantidad, PrecioVenta) VALUES (?, ?, ?, ?)";
         String sqlActualizarStock = "UPDATE Productos SET Inventario = Inventario - ? WHERE ProductoID = ? AND Inventario >= ?";
 
@@ -32,7 +32,8 @@ public class VentaDAO {
             stmtVenta.setDouble(6, venta.getMontoEntregado());
             stmtVenta.setDouble(7, venta.getCambio());
             stmtVenta.setString(8, valorPorDefecto(venta.getMoneda(), "MXN"));
-            stmtVenta.setString(9, valorPorDefecto(venta.getMetodoPago(), "Efectivo"));
+            stmtVenta.setDouble(9, venta.getTipoCambio() > 0 ? venta.getTipoCambio() : 1.0);
+            stmtVenta.setString(10, valorPorDefecto(venta.getMetodoPago(), "Efectivo"));
             stmtVenta.executeUpdate();
 
             int ventaID = 0;
@@ -94,7 +95,7 @@ public class VentaDAO {
         List<Venta> lista = new ArrayList<>();
         String sql = "SELECT * FROM Ventas ORDER BY FechaCreacion DESC";
 
-        try (Connection conn = ConexionBD.obtenerConexion();
+        try (Connection conn = conexionRequerida();
              PreparedStatement stmt = conn.prepareStatement(sql);
              ResultSet rs = stmt.executeQuery()) {
 
@@ -105,13 +106,25 @@ public class VentaDAO {
             }
         } catch (SQLException e) {
             e.printStackTrace();
+            throw new IllegalStateException("Error al consultar ventas en la base de datos", e);
         }
         return lista;
     }
 
+    /**
+     * Abre una conexion o falla con un mensaje claro (sin detalles internos) si MySQL no responde.
+     */
+    private Connection conexionRequerida() {
+        Connection conn = ConexionBD.obtenerConexion();
+        if (conn == null) {
+            throw new IllegalStateException("No hay conexion con la base de datos");
+        }
+        return conn;
+    }
+
     public Venta obtenerPorID(int id) {
         String sql = "SELECT * FROM Ventas WHERE VentaID = ?";
-        try (Connection conn = ConexionBD.obtenerConexion();
+        try (Connection conn = conexionRequerida();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
 
             stmt.setInt(1, id);
@@ -122,6 +135,7 @@ public class VentaDAO {
             }
         } catch (SQLException e) {
             e.printStackTrace();
+            throw new IllegalStateException("Error al consultar la venta en la base de datos", e);
         }
         return null;
     }
@@ -145,6 +159,7 @@ public class VentaDAO {
         venta.setMontoEntregado(rs.getDouble("MontoEntregado"));
         venta.setCambio(rs.getDouble("Cambio"));
         venta.setMoneda(rs.getString("Moneda"));
+        venta.setTipoCambio(rs.getDouble("TipoCambio"));
         venta.setMetodoPago(rs.getString("MetodoPago"));
         venta.setDetalles(detalleDAO.obtenerPorVenta(venta.getVentaID()));
         return venta;

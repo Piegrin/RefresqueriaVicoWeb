@@ -4,28 +4,61 @@ import ByteBuilders.Entidad.*;
 import ByteBuilders.Persistencia.*;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.*;
 
 public class VentaService {
+
+    // Debe coincidir con TIPO_CAMBIO de MenuVentas.html
+    static final BigDecimal TIPO_CAMBIO_USD = new BigDecimal("19.5");
 
     private final VentaDAO ventaDAO = new VentaDAO();
     private final ProductoDAO productoDAO = new ProductoDAO();
 
     /**
      * Registra una venta si todos los productos estan activos y tienen stock suficiente.
+     * MontoTotal, MontoEntregado y Cambio se guardan en la moneda de cobro (MXN o USD),
+     * que es como los suma CorteCajaDAO.
      */
     public boolean registrarVenta(Venta venta) {
         if (venta == null || venta.getDetalles() == null || venta.getDetalles().isEmpty()) {
             return false;
         }
 
-        double total = validarStockYCalcularTotal(venta);
-        if (total < 0) {
+        String moneda = valorPorDefecto(venta.getMoneda(), "MXN").toUpperCase();
+        if (!"MXN".equals(moneda) && !"USD".equals(moneda)) {
+            return false;
+        }
+        venta.setMoneda(moneda);
+        venta.setTipoCambio("USD".equals(moneda) ? TIPO_CAMBIO_USD.doubleValue() : 1.0);
+
+        double totalMXN = validarStockYCalcularTotal(venta);
+        if (totalMXN < 0) {
             return false;
         }
 
-        normalizarVenta(venta, total);
+        BigDecimal total = convertirAMoneda(totalMXN, moneda);
+        normalizarVenta(venta, total.doubleValue());
+
+        if ("PuntoDeVenta".equalsIgnoreCase(venta.getTipoVenta())) {
+            BigDecimal entregado = BigDecimal.valueOf(venta.getMontoEntregado()).setScale(2, RoundingMode.HALF_UP);
+            if (entregado.compareTo(total) < 0) {
+                return false;
+            }
+            venta.setMontoEntregado(entregado.doubleValue());
+            venta.setCambio(entregado.subtract(total).doubleValue());
+        }
         return ventaDAO.registrarVenta(venta);
+    }
+
+    /**
+     * Convierte un total en MXN a la moneda de cobro, redondeado a 2 decimales.
+     */
+    static BigDecimal convertirAMoneda(double totalMXN, String moneda) {
+        BigDecimal mxn = BigDecimal.valueOf(totalMXN);
+        return "USD".equals(moneda)
+                ? mxn.divide(TIPO_CAMBIO_USD, 2, RoundingMode.HALF_UP)
+                : mxn.setScale(2, RoundingMode.HALF_UP);
     }
 
     private double validarStockYCalcularTotal(Venta venta) {
