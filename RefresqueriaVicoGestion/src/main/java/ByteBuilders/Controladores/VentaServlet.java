@@ -60,7 +60,7 @@ public class VentaServlet extends HttpServlet {
                 json.addProperty("mensaje", "Venta realizada correctamente");
                 enviarJSON(response, gson.toJson(json));
             } else {
-                manejarError(response, HttpServletResponse.SC_CONFLICT, "No se pudo completar la venta (stock insuficiente o error de registro)");
+                manejarError(response, HttpServletResponse.SC_CONFLICT, "No se pudo completar la venta (stock insuficiente, moneda invalida, efectivo insuficiente o error de registro)");
             }
         } catch (Exception e) {
             manejarError(response, HttpServletResponse.SC_BAD_REQUEST, "Error al registrar la venta: " + e.getMessage());

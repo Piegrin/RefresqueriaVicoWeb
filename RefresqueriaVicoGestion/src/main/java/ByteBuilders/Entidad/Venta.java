@@ -13,6 +13,8 @@ public class Venta {
     private double montoEntregado;
     private double cambio;
     private String moneda;
+    private double tipoCambio; // MXN por 1 unidad de la moneda de cobro (1 en MXN)
+    private String metodoPago;
     private Timestamp fechaCreacion;
     private List<DetalleVenta> detalles;
 
@@ -78,8 +80,14 @@ public class Venta {
     public double getCambio() { return cambio; }
     public void setCambio(double cambio) { this.cambio = cambio; }
 
+    public double getTipoCambio() { return tipoCambio; }
+    public void setTipoCambio(double tipoCambio) { this.tipoCambio = tipoCambio; }
+
     public String getMoneda() { return moneda; }
     public void setMoneda(String moneda) { this.moneda = moneda; }
+
+    public String getMetodoPago() { return metodoPago; }
+    public void setMetodoPago(String metodoPago) { this.metodoPago = metodoPago; }
 
     public Timestamp getFechaCreacion() {
         return fechaCreacion;
