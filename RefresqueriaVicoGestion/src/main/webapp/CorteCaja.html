@@ -3,62 +3,67 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Corte de Caja - Refresquería Vico</title>
+    <title>Corte de Caja | Refresquería Vico</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
-        body { font-family: 'Poppins', sans-serif; background-color: #f3f4f6; }
+        body { font-family: 'Inter', sans-serif; background-color: #f3f4f6; }
     </style>
 </head>
 <body class="flex h-screen overflow-hidden">
 
-    <!-- Sidebar -->
-    <aside class="w-64 bg-white shadow-xl flex flex-col justify-between hidden md:flex">
+    <!-- SIDEBAR -->
+    <aside class="w-64 bg-gray-900 text-white flex flex-col justify-between hidden md:flex shrink-0">
         <div>
-            <div class="h-20 flex items-center justify-center border-b border-gray-100">
-                <h1 class="text-2xl font-bold text-gray-800">
-                    <i class="fa-solid fa-bottle-water text-yellow-500 mr-2"></i> Vico Admin
-                </h1>
+            <div class="h-20 flex items-center px-8 border-b border-gray-800">
+                <i class="fa-solid fa-glass-water text-2xl text-yellow-500 mr-2"></i>
+                <span class="text-xl font-black">Admin <span class="text-yellow-500">Vico</span></span>
             </div>
-            <nav class="p-4 space-y-2">
-                <a href="MainMenu.html" class="flex items-center text-gray-600 hover:bg-yellow-50 hover:text-yellow-600 rounded-xl px-4 py-3 transition">
-                    <i class="fa-solid fa-house w-6"></i> Inicio
+            <nav class="mt-8 px-4 space-y-2">
+                <a href="MainMenu.html" class="flex items-center px-4 py-3 text-gray-400 hover:text-white hover:bg-gray-800 rounded-xl font-medium transition">
+                    <i class="fa-solid fa-chart-pie w-6"></i> Dashboard
                 </a>
-                <a href="MenuVentas.html" class="flex items-center text-gray-600 hover:bg-yellow-50 hover:text-yellow-600 rounded-xl px-4 py-3 transition">
+                <a href="MenuVentas.html" class="flex items-center px-4 py-3 text-gray-400 hover:text-white hover:bg-gray-800 rounded-xl font-medium transition">
                     <i class="fa-solid fa-cash-register w-6"></i> Punto de Venta
                 </a>
-                <a href="CorteCaja.html" class="flex items-center text-yellow-600 bg-yellow-50 rounded-xl px-4 py-3 font-medium transition">
+                <a href="CorteCaja.html" class="flex items-center px-4 py-3 bg-yellow-400 text-gray-900 rounded-xl font-bold transition">
                     <i class="fa-solid fa-chart-line w-6"></i> Corte de Caja
                 </a>
-                <a href="ConsultaProd.html" class="flex items-center text-gray-600 hover:bg-yellow-50 hover:text-yellow-600 rounded-xl px-4 py-3 transition">
+                <a href="ConsultaProd.html" class="flex items-center px-4 py-3 text-gray-400 hover:text-white hover:bg-gray-800 rounded-xl font-medium transition">
                     <i class="fa-solid fa-boxes-stacked w-6"></i> Inventario
                 </a>
-                <a href="MenuConsultas.html" class="flex items-center text-gray-600 hover:bg-yellow-50 hover:text-yellow-600 rounded-xl px-4 py-3 transition">
+                <a href="MenuConsultas.html" class="flex items-center px-4 py-3 text-gray-400 hover:text-white hover:bg-gray-800 rounded-xl font-medium transition">
                     <i class="fa-solid fa-users-gear w-6"></i> Empleados
                 </a>
             </nav>
         </div>
-        <div class="p-4 border-t border-gray-100">
-            <button onclick="cerrarSesion()" class="flex items-center text-red-500 hover:bg-red-50 w-full rounded-xl px-4 py-3 transition">
-                <i class="fa-solid fa-right-from-bracket w-6"></i> Salir al Home
-            </button>
+        <div class="p-4 border-t border-gray-800">
+            <a href="home.html" class="flex items-center px-4 py-3 text-gray-400 hover:text-white hover:bg-gray-800 rounded-xl font-medium transition">
+                <i class="fa-solid fa-store w-6"></i> Ir a la Tienda
+            </a>
         </div>
     </aside>
 
-    <!-- Main Content -->
-    <main class="flex-1 flex flex-col h-screen overflow-hidden relative">
-        <!-- Topbar -->
-        <header class="h-20 bg-white shadow-sm flex items-center justify-between px-8 z-10">
-            <h2 class="text-2xl font-bold text-gray-800">Historial y Corte de Caja</h2>
+    <!-- MAIN CONTENT -->
+    <div class="flex-1 flex flex-col h-screen overflow-y-auto">
+
+        <!-- TOP NAV -->
+        <header class="h-20 shrink-0 bg-white shadow-sm flex items-center justify-between px-8 sticky top-0 z-10">
+            <h1 class="text-2xl font-black text-gray-900">Corte de Caja</h1>
             <div class="flex items-center space-x-4">
-                <div class="w-10 h-10 rounded-full bg-yellow-100 flex items-center justify-center text-yellow-600 font-bold">
-                    A
+                <div class="flex items-center space-x-2">
+                    <div class="h-10 w-10 bg-yellow-400 rounded-full flex items-center justify-center text-gray-900 font-bold">
+                        <i class="fa-solid fa-user-tie"></i>
+                    </div>
+                    <span class="font-bold text-gray-700 hidden sm:block" id="adminName">Admin</span>
                 </div>
-                <span class="font-medium text-gray-700" id="adminName">Admin</span>
+                <button onclick="cerrarSesionCompleta()" title="Cerrar sesion" class="text-gray-400 hover:text-red-500 transition">
+                    <i class="fa-solid fa-right-from-bracket text-xl"></i>
+                </button>
             </div>
         </header>
 
+        <main>
         <!-- Stats Grid -->
         <div class="px-8 py-6 grid grid-cols-1 md:grid-cols-3 gap-6">
             <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 flex items-center">
@@ -66,8 +71,9 @@
                     <i class="fa-solid fa-sack-dollar"></i>
                 </div>
                 <div>
-                    <p class="text-sm text-gray-500 font-medium">Total Acumulado en Caja</p>
-                    <h3 class="text-2xl font-bold text-gray-800" id="totalCaja">$0.00</h3>
+                    <p class="text-sm text-gray-500 font-medium">Ventas del turno en efectivo</p>
+                    <h3 class="text-2xl font-bold text-gray-800" id="totalCaja">$0.00 MXN</h3>
+                    <p class="text-xs text-gray-500" id="totalCajaUSD">$0.00 USD</p>
                 </div>
             </div>
             
@@ -76,7 +82,7 @@
                     <i class="fa-solid fa-receipt"></i>
                 </div>
                 <div>
-                    <p class="text-sm text-gray-500 font-medium">Transacciones Totales</p>
+                    <p class="text-sm text-gray-500 font-medium">Transacciones del turno</p>
                     <h3 class="text-2xl font-bold text-gray-800" id="totalTransacciones">0</h3>
                 </div>
             </div>
@@ -84,7 +90,7 @@
             <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 flex items-center justify-between">
                 <div>
                     <p class="text-sm text-gray-500 font-medium">Estado de Caja</p>
-                    <h3 class="text-xl font-bold text-green-500">Cuadrada y Activa</h3>
+                    <h3 class="text-xl font-bold text-gray-500" id="estadoCaja">Sin corte hoy</h3>
                 </div>
                 <button onclick="imprimirCorte()" class="bg-gray-900 text-white px-4 py-2 rounded-xl text-sm hover:bg-gray-800 transition">
                     <i class="fa-solid fa-print mr-2"></i> Imprimir
@@ -92,10 +98,74 @@
             </div>
         </div>
 
-        <!-- Table -->
-        <div class="flex-1 px-8 pb-8 overflow-hidden flex flex-col">
-            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 flex-1 flex flex-col overflow-hidden">
-                <div class="overflow-y-auto flex-1">
+        <!-- Arqueo de caja -->
+        <div class="px-8 pb-6">
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+                <h3 class="text-lg font-bold text-gray-800 mb-1">Arqueo de caja</h3>
+                <p class="text-sm text-gray-500 mb-4">Cuenta el efectivo en caja y captúralo. Se compara con lo esperado según las ventas en efectivo del turno actual (desde el último corte).</p>
+                <form id="formArqueo" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="border border-gray-100 rounded-xl p-4">
+                        <p class="text-sm font-semibold text-gray-700 mb-2">Pesos (MXN)</p>
+                        <p class="text-sm text-gray-500">Esperado: <span class="font-bold text-gray-800" id="esperadoMXN">$0.00</span></p>
+                        <label class="block text-sm text-gray-500 mt-3" for="arqueoMXN">Contado en caja</label>
+                        <input type="number" id="arqueoMXN" min="0" step="0.01" inputmode="decimal" required class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-xl focus:ring-yellow-500 focus:border-yellow-500">
+                        <p class="text-sm mt-2">Diferencia: <span class="font-bold" id="difMXN">-</span></p>
+                    </div>
+                    <div class="border border-gray-100 rounded-xl p-4">
+                        <p class="text-sm font-semibold text-gray-700 mb-2">Dólares (USD)</p>
+                        <p class="text-sm text-gray-500">Esperado: <span class="font-bold text-gray-800" id="esperadoUSD">$0.00</span></p>
+                        <label class="block text-sm text-gray-500 mt-3" for="arqueoUSD">Contado en caja</label>
+                        <input type="number" id="arqueoUSD" min="0" step="0.01" inputmode="decimal" required class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-xl focus:ring-yellow-500 focus:border-yellow-500">
+                        <p class="text-sm mt-2">Diferencia: <span class="font-bold" id="difUSD">-</span></p>
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block text-sm text-gray-500" for="observaciones">Observaciones (opcional)</label>
+                        <textarea id="observaciones" maxlength="255" rows="2" placeholder="Ej. Faltante por cambio mal entregado" class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-xl focus:ring-yellow-500 focus:border-yellow-500"></textarea>
+                        <p class="text-xs text-gray-400 text-right"><span id="contadorObs">0</span>/255</p>
+                    </div>
+                    <div class="md:col-span-2 flex items-center justify-between">
+                        <p id="msgCorte" class="text-sm" role="status" aria-live="polite"></p>
+                        <button type="submit" id="btnGuardarCorte" class="bg-yellow-400 hover:bg-yellow-500 text-gray-900 font-semibold px-6 py-2 rounded-xl transition">
+                            <i class="fa-solid fa-floppy-disk mr-2"></i> Guardar corte
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Historial de cortes -->
+        <div class="px-8 pb-6">
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+                <h3 class="text-lg font-bold text-gray-800 p-6 pb-3">Historial de cortes</h3>
+                <div class="overflow-auto max-h-80">
+                    <table class="w-full text-left border-collapse">
+                        <thead class="bg-gray-50 sticky top-0 z-10 shadow-sm">
+                            <tr>
+                                <th class="py-3 px-4 text-sm font-semibold text-gray-500">Fecha</th>
+                                <th class="py-3 px-4 text-sm font-semibold text-gray-500">Responsable</th>
+                                <th class="py-3 px-4 text-sm font-semibold text-gray-500">Transacciones</th>
+                                <th class="py-3 px-4 text-sm font-semibold text-gray-500">MXN esperado</th>
+                                <th class="py-3 px-4 text-sm font-semibold text-gray-500">MXN contado</th>
+                                <th class="py-3 px-4 text-sm font-semibold text-gray-500">Dif. MXN</th>
+                                <th class="py-3 px-4 text-sm font-semibold text-gray-500">USD esperado</th>
+                                <th class="py-3 px-4 text-sm font-semibold text-gray-500">USD contado</th>
+                                <th class="py-3 px-4 text-sm font-semibold text-gray-500">Dif. USD</th>
+                                <th class="py-3 px-4 text-sm font-semibold text-gray-500">Observaciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tablaCortes" class="divide-y divide-gray-100">
+                            <tr><td colspan="10" class="py-6 px-4 text-center text-gray-400 text-sm">Cargando historial...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Historial de ventas -->
+        <div class="px-8 pb-8 flex flex-col">
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 flex flex-col overflow-hidden">
+                <h3 class="text-lg font-bold text-gray-800 p-6 pb-3">Historial de ventas</h3>
+                <div class="overflow-auto max-h-96">
                     <table class="w-full text-left border-collapse">
                         <thead class="bg-gray-50 sticky top-0 z-10 shadow-sm">
                             <tr>
@@ -114,55 +184,104 @@
                 </div>
             </div>
         </div>
-    </main>
+        </main>
+
+    </div>
 
     <script src="js/auth-guard.js"></script>
     <script>
         const API_URL = 'api/ventas';
+        const API_CORTES = 'api/cortecaja';
+        const MAX_OBSERVACIONES = 255;
+        let resumenTurno = null;
 
         document.addEventListener('DOMContentLoaded', () => {
+            // Misma verificación de sesión y rol que el resto de pantallas de administrador.
             if (!verificarAcceso(['Administrador'])) return;
             cargarHistorial();
+            cargarResumen();
+            cargarCortes();
+            document.getElementById('arqueoMXN').addEventListener('input', actualizarDiferencias);
+            document.getElementById('arqueoUSD').addEventListener('input', actualizarDiferencias);
+            document.getElementById('observaciones').addEventListener('input', actualizarContador);
+            document.getElementById('formArqueo').addEventListener('submit', guardarCorte);
         });
 
-        function cerrarSesion() {
-            cerrarSesionCompleta();
+        // ---------- Utilidades ----------
+
+        const dinero = n => "$" + Number(n || 0).toFixed(2);
+
+        // Los montos se comparan en centavos para evitar errores de punto flotante.
+        const aCentavos = n => Math.round(Number(n || 0) * 100);
+
+        function escaparHTML(texto) {
+            const div = document.createElement("div");
+            div.textContent = texto ?? "";
+            return div.innerHTML;
         }
 
-        async function cargarHistorial() {
-            try {
-                const res = await fetch(API_URL);
-                if (!res.ok) throw new Error("Error al obtener las ventas");
-                const ventas = await res.json();
+        // Diferencia ya calculada (contado - esperado): negativo = faltante, positivo = sobrante.
+        function textoDiferencia(diferencia) {
+            const dif = aCentavos(diferencia) / 100;
+            const clase = dif === 0 ? "text-green-600" : "text-red-600";
+            const signo = dif > 0 ? "+" : "";
+            return { dif, html: `<span class="${clase}">${signo}${dif.toFixed(2)}</span>` };
+        }
 
-                const tbody = document.getElementById("tablaVentas");
+        function fechaLocal(fechaISO) {
+            return fechaISO ? new Date(fechaISO).toLocaleString('es-MX') : "-";
+        }
+
+        function mismaFechaQueHoy(fechaISO) {
+            if (!fechaISO) return false;
+            return new Date(fechaISO).toDateString() === new Date().toDateString();
+        }
+
+        /** Hace la petición y convierte las respuestas de error en excepciones con el mensaje del servidor. */
+        async function solicitarAPI(url, opciones = {}) {
+            let res;
+            try {
+                res = await fetch(url, opciones);
+            } catch (e) {
+                throw new Error("Error de red: no se pudo conectar con el servidor.");
+            }
+            const data = await res.json().catch(() => null);
+            if (!res.ok) {
+                throw new Error((data && data.mensaje) || ("Error " + res.status + " del servidor."));
+            }
+            return data;
+        }
+
+        // ---------- Historial de ventas ----------
+
+        async function cargarHistorial() {
+            const tbody = document.getElementById("tablaVentas");
+            try {
+                const ventas = await solicitarAPI(API_URL);
                 tbody.innerHTML = "";
 
-                let totalAcumuladoMXN = 0; let totalAcumuladoUSD = 0;
-
                 ventas.forEach(v => {
-                    if ((v.moneda || "MXN") === "MXN") { totalAcumuladoMXN += v.montoTotal; } else { totalAcumuladoUSD += (v.montoEntregado - v.cambio); }
-
                     const tr = document.createElement("tr");
                     tr.className = "hover:bg-gray-50 transition";
-                    
+
                     const fecha = new Date(v.fechaCreacion).toLocaleString();
                     const clienteStr = v.cliente ? v.cliente.nombre : "Mostrador";
                     const empleadoStr = v.empleado ? v.empleado.nombre : "Sistema";
 
                     // Manejo de nulos (viejas ventas antes del alter table)
                     const moneda = v.moneda || "MXN";
-                    const entregado = v.montoEntregado ? v.montoEntregado.toFixed(2) : v.montoTotal.toFixed(2);
-                    const cambio = v.cambio ? v.cambio.toFixed(2) : "0.00";
+                    const total = Number(v.montoTotal || 0);
+                    const entregado = v.montoEntregado ? Number(v.montoEntregado).toFixed(2) : total.toFixed(2);
+                    const cambio = v.cambio ? Number(v.cambio).toFixed(2) : "0.00";
 
                     tr.innerHTML = `
                         <td class="py-4 px-6">
-                            <span class="font-bold text-gray-800">#${v.ventaID}</span><br>
-                            <span class="text-xs text-gray-500">${fecha}</span>
+                            <span class="font-bold text-gray-800">#${Number(v.ventaID)}</span><br>
+                            <span class="text-xs text-gray-500">${escaparHTML(fecha)}</span>
                         </td>
                         <td class="py-4 px-6">
-                            <span class="text-sm font-medium">Cli: ${clienteStr}</span><br>
-                            <span class="text-xs text-gray-500">Emp: ${empleadoStr}</span>
+                            <span class="text-sm font-medium">Cli: ${escaparHTML(clienteStr)}</span><br>
+                            <span class="text-xs text-gray-500">Emp: ${escaparHTML(empleadoStr)}</span>
                         </td>
                         <td class="py-4 px-6 font-medium text-gray-600">
                             $${entregado}
@@ -171,20 +290,178 @@
                             $${cambio}
                         </td>
                         <td class="py-4 px-6">
-                            <span class="px-2 py-1 bg-gray-100 text-gray-600 rounded-lg text-xs font-bold">${moneda}</span>
+                            <span class="px-2 py-1 bg-gray-100 text-gray-600 rounded-lg text-xs font-bold">${escaparHTML(moneda)}</span>
                         </td>
                         <td class="py-4 px-6 text-lg font-bold text-green-600">
-                            $${v.montoTotal.toFixed(2)}
+                            $${total.toFixed(2)}
                         </td>
                     `;
                     tbody.appendChild(tr);
                 });
-
-                document.getElementById("totalTransacciones").textContent = ventas.length;
-                document.getElementById("totalCaja").textContent = "$" + totalAcumulado.toFixed(2);
-
             } catch (e) {
                 console.error(e);
+                tbody.innerHTML = '<tr><td colspan="6" class="py-6 px-4 text-center text-red-500 text-sm">No se pudo cargar el historial de ventas</td></tr>';
+            }
+        }
+
+        // ---------- Resumen del turno actual ----------
+
+        async function cargarResumen() {
+            try {
+                resumenTurno = await solicitarAPI(API_CORTES + "/resumen");
+                document.getElementById("totalCaja").textContent = dinero(resumenTurno.totalVentasMXN) + " MXN";
+                document.getElementById("totalCajaUSD").textContent = dinero(resumenTurno.totalVentasUSD) + " USD";
+                document.getElementById("totalTransacciones").textContent = resumenTurno.totalTransacciones;
+                document.getElementById("esperadoMXN").textContent = dinero(resumenTurno.totalVentasMXN);
+                document.getElementById("esperadoUSD").textContent = dinero(resumenTurno.totalVentasUSD);
+                actualizarDiferencias();
+            } catch (e) {
+                console.error(e);
+                mostrarMensaje("No se pudo cargar el resumen del turno: " + e.message, true);
+            }
+        }
+
+        // ---------- Arqueo ----------
+
+        /** Valida lo capturado. Devuelve { centavos } o { error } o { vacio: true }. */
+        function leerArqueo(moneda) {
+            const input = document.getElementById("arqueo" + moneda);
+            const texto = input.value.trim();
+            if (input.validity.badInput) return { error: "Monto " + moneda + " inválido." };
+            if (texto === "") return { vacio: true };
+            if (Number(texto) < 0) return { error: "El monto " + moneda + " no puede ser negativo." };
+            if (!/^\d+(\.\d{1,2})?$/.test(texto)) return { error: "El monto " + moneda + " admite máximo 2 decimales." };
+            return { centavos: aCentavos(texto) };
+        }
+
+        function actualizarDiferencias() {
+            if (!resumenTurno) return;
+            [["MXN", "totalVentasMXN"], ["USD", "totalVentasUSD"]].forEach(([moneda, campo]) => {
+                const lectura = leerArqueo(moneda);
+                const destino = document.getElementById("dif" + moneda);
+                if (lectura.error) {
+                    destino.innerHTML = `<span class="text-red-600">${escaparHTML(lectura.error)}</span>`;
+                } else if (lectura.vacio) {
+                    destino.textContent = "-";
+                } else {
+                    destino.innerHTML = textoDiferencia((lectura.centavos - aCentavos(resumenTurno[campo])) / 100).html;
+                }
+            });
+        }
+
+        function actualizarContador() {
+            document.getElementById("contadorObs").textContent = document.getElementById("observaciones").value.length;
+        }
+
+        function mostrarMensaje(texto, esError) {
+            const p = document.getElementById("msgCorte");
+            p.textContent = texto;
+            p.className = "text-sm " + (esError ? "text-red-600" : "text-green-600");
+        }
+
+        // ---------- Historial de cortes ----------
+
+        async function cargarCortes() {
+            const tbody = document.getElementById("tablaCortes");
+            try {
+                const cortes = await solicitarAPI(API_CORTES);
+
+                if (cortes.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="10" class="py-6 px-4 text-center text-gray-400 text-sm">Sin cortes registrados</td></tr>';
+                } else {
+                    tbody.innerHTML = cortes.map(c => `
+                        <tr class="hover:bg-gray-50 transition text-sm">
+                            <td class="py-3 px-4 font-medium text-gray-800">${escaparHTML(fechaLocal(c.fechaCorte))}<br><span class="text-xs text-gray-400">#${Number(c.corteID)}</span></td>
+                            <td class="py-3 px-4 text-gray-600">${escaparHTML(c.nombreUsuario || "-")}</td>
+                            <td class="py-3 px-4 font-bold text-gray-800">${Number(c.totalTransacciones)}</td>
+                            <td class="py-3 px-4 text-gray-600">${dinero(c.totalVentasMXN)}</td>
+                            <td class="py-3 px-4 text-gray-600">${dinero(c.efectivoContadoMXN)}</td>
+                            <td class="py-3 px-4 font-bold">${textoDiferencia(c.diferenciaMXN).html}</td>
+                            <td class="py-3 px-4 text-gray-600">${dinero(c.totalVentasUSD)}</td>
+                            <td class="py-3 px-4 text-gray-600">${dinero(c.efectivoContadoUSD)}</td>
+                            <td class="py-3 px-4 font-bold">${textoDiferencia(c.diferenciaUSD).html}</td>
+                            <td class="py-3 px-4 text-gray-500 max-w-xs break-words">${escaparHTML(c.observaciones || "-")}</td>
+                        </tr>`).join("");
+                }
+                actualizarEstadoCaja(cortes);
+            } catch (e) {
+                console.error(e);
+                tbody.innerHTML = '<tr><td colspan="10" class="py-6 px-4 text-center text-red-500 text-sm">No se pudo cargar el historial de cortes</td></tr>';
+            }
+        }
+
+        // Estado según el corte más reciente de hoy (la lista llega del más nuevo al más antiguo)
+        function actualizarEstadoCaja(cortes) {
+            const el = document.getElementById("estadoCaja");
+            const corte = cortes.find(c => mismaFechaQueHoy(c.fechaCorte));
+            if (!corte) {
+                el.textContent = "Sin corte hoy";
+                el.className = "text-xl font-bold text-gray-500";
+                return;
+            }
+            const cuadra = textoDiferencia(corte.diferenciaMXN).dif === 0 &&
+                           textoDiferencia(corte.diferenciaUSD).dif === 0;
+            el.textContent = cuadra ? "Cuadrada" : "Con diferencias";
+            el.className = "text-xl font-bold " + (cuadra ? "text-green-500" : "text-red-500");
+        }
+
+        // ---------- Guardar corte ----------
+
+        async function guardarCorte(e) {
+            e.preventDefault();
+            const usuarioID = parseInt(sessionStorage.getItem("usuarioID"), 10);
+            const mxn = leerArqueo("MXN");
+            const usd = leerArqueo("USD");
+            const observaciones = document.getElementById("observaciones").value.trim();
+
+            if (isNaN(usuarioID)) {
+                mostrarMensaje("Inicia sesión de nuevo: no se identificó al usuario.", true);
+                return;
+            }
+            if (mxn.vacio || usd.vacio) {
+                mostrarMensaje("Captura el efectivo contado en MXN y USD (usa 0 si no hay).", true);
+                return;
+            }
+            if (mxn.error || usd.error) {
+                mostrarMensaje(mxn.error || usd.error, true);
+                return;
+            }
+            if (observaciones.length > MAX_OBSERVACIONES) {
+                mostrarMensaje("Las observaciones no pueden exceder " + MAX_OBSERVACIONES + " caracteres.", true);
+                return;
+            }
+            if (!confirm("¿Guardar el corte de caja?\nMXN contado: " + dinero(mxn.centavos / 100) +
+                         "\nUSD contado: " + dinero(usd.centavos / 100) +
+                         "\nEl corte no se podrá modificar después.")) return;
+
+            const btn = document.getElementById("btnGuardarCorte");
+            btn.disabled = true;
+            try {
+                // Los totales y las diferencias los calcula el servidor; solo se envía quién hace el corte y lo contado.
+                const data = await solicitarAPI(API_CORTES, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        usuarioID,
+                        efectivoContadoMXN: (mxn.centavos / 100).toFixed(2),
+                        efectivoContadoUSD: (usd.centavos / 100).toFixed(2),
+                        observaciones
+                    })
+                });
+                const c = data.corte;
+                mostrarMensaje(data.mensaje + " Diferencia MXN: " + textoDiferencia(c.diferenciaMXN).dif.toFixed(2) +
+                               " | USD: " + textoDiferencia(c.diferenciaUSD).dif.toFixed(2), false);
+                document.getElementById("formArqueo").reset();
+                document.getElementById("difMXN").textContent = "-";
+                document.getElementById("difUSD").textContent = "-";
+                actualizarContador();
+                await cargarResumen();
+                await cargarCortes();
+            } catch (err) {
+                console.error(err);
+                mostrarMensaje(err.message, true);
+            } finally {
+                btn.disabled = false;
             }
         }
 
