@@ -156,91 +156,140 @@
 
     <script src="js/auth-guard.js"></script>
     <script>
-       const PRODUCTOS_API_URL = 'api/productos';
-       const LIMITE_BAJO_INVENTARIO = 5;
+       const NOTIFICACIONES_API_URL ='/api/notificaciones';
+
         document.addEventListener('DOMContentLoaded', () => {
             if(!verificarAcceso(['Administrador'])) return;
-            cargarNotificacionesStock();
+            cargarAlertasInventario();
         });
 
-        function obtenereExistencias(producto){
-            const valor = producto.inventario ?? producto.stock ?? 0;
-            const numero = Number(valor);
-            return Number.isNaN(numero) ? 0 : numero;
-        }
+       function actualizarBadge(cantidad) {
+           const badge = document.getElementById('lowStockBadge');
+           if (!badge) return;
+
+           if (cantidad > 0) {
+               badge.textContent = cantidad;
+               badge.classList.remove('hidden');
+           } else {
+               badge.textContent = '0';
+               badge.classList.add('hidden');
+           }
+       }
 
         function escaparHtml(texto){
             const div = document.createElement('div');
-            div.textContent = texto ?? 'Producto sin nombre';
+            div.textContent = texto ?? '';
             return div.innerHTML;
         }
 
         async function cargarAlertasInventario(){
             const contenedor = document.getElementById('listaAlertasInventario');
             const subtitulo = document.getElementById('subtituloAlertas');
-            const badge = document.getElementById('badgeBajoInventario');
 
             try{
-                const res = await fetch(PRODUCTOS_API_URL);
-                if (!res.ok) throw new Error('No se pudo consultar el inventario');
-                const productos = await res.json();
+                const res = await fetch(NOTIFICACIONES_API_URL);
+                if (!res.ok) throw new Error('Error HTTP ${res.status}');
 
-                const bajos = productos.
-                    filter(p => obtenerExistencias(p) <= LIMITE_BAJO_INVENTARIO)
-                    .sort((a, b) => obtenerExistencias(a) - obtenerExistencias(b));
+                const data = await res.json();
+                const lista = Array.isArray(data) ? data : (data.notificaciones ?? []);
 
-                const agotados = bajos.filter(p => obtenerExistencias(p) === 0).length;
+                //Filtrar solo las notificaciones no leidas
+                const pendientes = lista.filter(n => !n.leida);
 
-                if (bajos.length > 0){
-                    badge.textContent = bajos.length;
-                    badge.classList.remove('hidden');
-                    subtitulo.textContent = `${bajos.length} producto(s) con ${LIMITE_BAJO_INVENTARIO} unidades o menos (${agotados} agotado(s)).`;
-                } else{
-                    badge.classList.add('hidden');
-                    subtitulo.textContent = `Todos los productos superan las ${LIMITE_BAJO_INVENTARIO} unidades en existencia.`;
+                actualizarBadge(pendientes.length);
+
+                if(pendientes.length === 0){
+                    subtitulo.textContent = 'No hay alertas de inventario pendientes.';
                     contenedor.innerHTML = `
-                        <div class="flex items-center p-4 rounded-xl bg-green-50 text-green-700 border border-green-100">
-                            <i class="fa-solid fa-circle-check text-xl mr-3"></i>
-                            <span class="text-sm font-medium">Sin alertas pendientes. El inventario se encuentra en niveles óptimos.</span>
-                        </div>
-                    `;
+                    <div class="flex items-center p-4 rounded-xl bg-green-50 text-green-700 border border-green-100">
+                        <i class="fa-solid fa-circle-check text-xl mr-3"></i>
+                        <span class="text-sm font-medium">Sin alertas pendientes. El inventario se encuentra en niveles óptimos.</span>
+                    </div>
+                `;
                     return;
                 }
-                contenedor.innerHTML = bajos.map(p => {
-                    const existencias = obtenerExistencias(p);
-                    const esAgotado = existencias === 0;
-                    const etiquetaStock = esAgotado
-                        ? `<span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-red-100 text-red-700">Agotado (0)</span>`
-                        : `<span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-100 text-amber-700">${existencias} unidad(es)</span>`;
+
+                subtitulo.textContent = `${pendientes.length} alerta(s) pendiente(s) de revisar.`;
+
+                contenedor.innerHTML = pendientes.map(n => {
+                    const id=n.notificacionID ?? n.NotificacionID ?? n.id ?? n.idNotificacion;
+                    const titulo = n.titulo ?? n.producto ?? n.nombre ?? 'Alerta de inventario';
+                    const mensaje = n.mensaje ?? n.descripcion ?? 'Nivel crítico de inventario';
+                    const stock = n.stock ?? n.inventario ?? n.existencias;
+                    const esAgotado = Number(stock) === 0;
+
+                    const etiquetaStock = stock !== undefined && stock !== null
+                        ? (esAgotado
+                            ? `<span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-red-100 text-red-700">Agotado (0)</span>`
+                            : `<span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-100 text-amber-700">${escaparHtml(String(stock))} unidad(es)</span>`)
+                        : '';
 
                     return `
-                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl border ${esAgotado ? 'border-red-200 bg-red-50/40' : 'border-amber-200 bg-amber-50/40'}">
-                            <div class="flex items-center space-x-3">
-                                <i class="fa-solid ${esAgotado ? 'fa-circle-xmark text-red-500' : 'fa-box-open text-amber-500'} text-lg"></i>
-                                <div>
-                                    <p class="font-bold text-gray-900">${escaparHtml(p.nombre)}</p>
-                                    <p class="text-xs text-gray-500">${esAgotado ? 'Requiere reposición inmediata' : 'Nivel crítico de inventario'}</p>
-                                </div>
-                            </div>
-                            <div class="flex items-center space-x-3">
-                                ${etiquetaStock}
-                                <a href="ConsultaProd.html" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-gray-900 text-white hover:bg-gray-800 transition">
-                                    Reabastecer
-                                </a>
+                        <div id="alerta-${escaparHtml(String(id))}" class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl border ${esAgotado ? 'border-red-200 bg-red-50/40' : 'border-amber-200 bg-amber-50/40'}">
+                        <div class="flex items-center space-x-3">
+                            <i class="fa-solid ${esAgotado ? 'fa-circle-xmark text-red-500' : 'fa-box-open text-amber-500'} text-lg"></i>
+                            <div>
+                                <p class="font-bold text-gray-900">${escaparHtml(titulo)}</p>
+                                <p class="text-xs text-gray-500">${escaparHtml(mensaje)}</p>
                             </div>
                         </div>
+                        <div class="flex items-center space-x-2">
+                            ${etiquetaStock}
+                            <button
+                                type="button"
+                                onclick="marcarComoLeida('${escaparHtml(String(id))}', this)"
+                                class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-gray-700 border border-gray-300 hover:bg-gray-100 transition">
+                                <i class="fa-solid fa-check mr-1"></i> Marcar como leída
+                            </button>
+                            <a href="ConsultaProd.html" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-gray-900 text-white hover:bg-gray-800 transition">
+                                Reabastecer
+                            </a>
+                        </div>
+                    </div>
+                \`;
                     `;
                 }).join('');
             } catch (error){
-                console.error(error);
+                console.error('Error al cargar notificaciones:',error);
                 subtitulo.textContent = 'No fue posible cargar las alertas de inventario.';
                 contenedor.innerHTML = `
                     <div class="p-4 rounded-xl bg-red-50 text-red-600 text-sm border border-red-100">
-                        Error al consultar <code>api/productos</code>. Verifica la conexión con el servidor.
-                    </div>
+                    Error al consultar <code>/api/notificaciones</code>. Verifica la conexión con el servidor.
+                </div>
                 `;
             }
         }
+
+       async function marcarComoLeida(id, boton) {
+           const idNumerico = Number(id);
+           if (!Number.isInteger(idNumerico) || idNumerico <= 0) {
+               console.error('ID de notificación inválido:', id);
+               alert('No se encontró un ID válido para esta notificación.');
+               return;
+           }
+           const textoOriginal = boton.innerHTML;
+           boton.disabled = true;
+           boton.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i> Guardando...';
+
+           try {
+               const res = await fetch(`${NOTIFICACIONES_API_URL}/${encodeURIComponent(id)}/leida`, {
+                   method: 'PUT',
+                   headers: { 'Content-Type': 'application/json' },
+                   body: JSON.stringify({ leida: true })
+               });
+
+               if (!res.ok) throw new Error(`Error HTTP ${res.status}`);
+
+               // Recargar lista y contador del sidebar
+               await cargarAlertasInventario();
+           } catch (error) {
+               console.error('Error al marcar notificación como leída:', error);
+               boton.disabled = false;
+               boton.innerHTML = textoOriginal;
+               alert('No se pudo marcar la alerta como leída. Intenta de nuevo.');
+           }
+       }
+
     </script>
 </body>
 </html>

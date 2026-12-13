@@ -20,7 +20,7 @@ public class NotificacionDAO {
                 "FROM Productos p " +
                 "WHERE p.EstaActivo = TRUE AND p.Inventario <= ? " +
                 "AND NOT EXISTS (SELECT 1 FROM Notificaciones n " +
-                "WHERE n.ProductoID = p.ProductoID AND n.Tipo = 'StockBajo')";
+                "WHERE n.ProductoID = p.ProductoID AND n.Tipo = 'StockBajo' AND n.Leida=FALSE)";
         try (Connection conn = obtenerConexion();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setInt(1, umbral);

@@ -13,7 +13,7 @@ import java.io.IOException;
 import java.io.PrintWriter;
 import java.util.List;
 
-@WebServlet(urlPatterns = {"/notificaciones", "/notificaciones/*"})
+@WebServlet(urlPatterns = {"/api/notificaciones", "/api/notificaciones/*"})
 public class NotificacionServlet extends HttpServlet {
     private final NotificacionDAO notificacionDAO = new NotificacionDAO();
     private final Gson gson = new Gson();
@@ -22,7 +22,6 @@ public class NotificacionServlet extends HttpServlet {
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws IOException {
         configurarCORS(response);
         try{
-        notificacionDAO.generarAlertasStockBajo(5);
         List<Notificacion> notificaciones = notificacionDAO.obtenerNoLeidas();
         response.setStatus(HttpServletResponse.SC_OK);
         enviarJSON(response, gson.toJson(notificaciones));
@@ -34,6 +33,7 @@ public class NotificacionServlet extends HttpServlet {
 
     @Override
     protected void doPut(HttpServletRequest request, HttpServletResponse response) throws IOException {
+        configurarCORS(response);
         String pathInfo = request.getPathInfo(); // Esperado: /{id}/leida
 
         if (pathInfo == null) {
