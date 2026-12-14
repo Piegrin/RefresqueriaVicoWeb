@@ -156,7 +156,7 @@
 
     <script src="js/auth-guard.js"></script>
     <script>
-       const NOTIFICACIONES_API_URL ='/api/notificaciones';
+       const NOTIFICACIONES_API_URL ='api/notificaciones';
 
         document.addEventListener('DOMContentLoaded', () => {
             if(!verificarAcceso(['Administrador'])) return;
@@ -213,7 +213,7 @@
 
                 contenedor.innerHTML = pendientes.map(n => {
                     const id=n.notificacionID ?? n.NotificacionID ?? n.id ?? n.idNotificacion;
-                    const titulo = n.titulo ?? n.producto ?? n.nombre ?? 'Alerta de inventario';
+                    const titulo = n.titulo ?? n.nombreProducto ?? n.producto ?? n.nombre ?? 'Alerta de inventario';
                     const mensaje = n.mensaje ?? n.descripcion ?? 'Nivel crítico de inventario';
                     const stock = n.stock ?? n.inventario ?? n.existencias;
                     const esAgotado = Number(stock) === 0;
