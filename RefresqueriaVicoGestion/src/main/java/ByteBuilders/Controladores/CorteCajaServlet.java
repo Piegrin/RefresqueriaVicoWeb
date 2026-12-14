@@ -12,6 +12,7 @@ import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+import javax.servlet.http.HttpSession;
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.math.BigDecimal;
@@ -66,16 +67,17 @@ public class CorteCajaServlet extends HttpServlet {
         }
 
         try {
-            JsonObject datos = gson.fromJson(request.getReader(), JsonObject.class);
-            if (datos == null) {
-                manejarError(response, HttpServletResponse.SC_BAD_REQUEST, "La solicitud del corte está vacía.");
+            HttpSession session = request.getSession(false);
+            Integer usuarioID = session == null ? null : (Integer) session.getAttribute(AuthFilter.ATTR_USUARIO_ID);
+            if (usuarioID == null) {
+                manejarError(response, HttpServletResponse.SC_UNAUTHORIZED,
+                        "No se identifico la sesion del usuario. Inicia sesion nuevamente.");
                 return;
             }
 
-            Integer usuarioID = leerEntero(datos, "usuarioID");
-            if (usuarioID == null) {
-                manejarError(response, HttpServletResponse.SC_BAD_REQUEST,
-                        "No se identificó al usuario. Inicia sesión nuevamente.");
+            JsonObject datos = gson.fromJson(request.getReader(), JsonObject.class);
+            if (datos == null) {
+                manejarError(response, HttpServletResponse.SC_BAD_REQUEST, "La solicitud del corte está vacía.");
                 return;
             }
 
@@ -117,15 +119,6 @@ public class CorteCajaServlet extends HttpServlet {
         resp.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
         resp.setHeader("Access-Control-Allow-Headers", "Content-Type");
         resp.setStatus(HttpServletResponse.SC_OK);
-    }
-
-    /** Devuelve null si el campo no viene; lanza NumberFormatException si no es entero. */
-    private Integer leerEntero(JsonObject datos, String campo) {
-        JsonElement valor = datos.get(campo);
-        if (valor == null || valor.isJsonNull()) {
-            return null;
-        }
-        return Integer.valueOf(valor.getAsString().trim());
     }
 
     /** Devuelve null si el campo no viene, para que el servicio informe el faltante. */

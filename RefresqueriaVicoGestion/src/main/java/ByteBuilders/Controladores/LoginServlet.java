@@ -10,14 +10,49 @@ import javax.servlet.http.*;
 import java.io.IOException;
 import java.io.PrintWriter;
 
-@WebServlet("/api/login")
+@WebServlet(urlPatterns = {"/api/login", "/api/logout", "/api/sesion"})
 public class LoginServlet extends HttpServlet {
+    private static final int TIMEOUT_SESION_SEGUNDOS = 1800;
     private final UsuarioService usuarioService = new UsuarioService();
     private final Gson gson = new Gson();
 
     @Override
+    protected void doGet(HttpServletRequest request, HttpServletResponse response) throws IOException {
+        configurarRespuestaJson(response);
+        HttpSession session = request.getSession(false);
+        Integer usuarioID = session == null ? null : (Integer) session.getAttribute(AuthFilter.ATTR_USUARIO_ID);
+        String rol = session == null ? null : (String) session.getAttribute(AuthFilter.ATTR_ROL);
+        String nombre = session == null ? null : (String) session.getAttribute(AuthFilter.ATTR_NOMBRE);
+        if (usuarioID == null || rol == null) {
+            manejarError(response, HttpServletResponse.SC_UNAUTHORIZED, "No hay sesion activa");
+            return;
+        }
+        response.setStatus(HttpServletResponse.SC_OK);
+        JsonObject json = new JsonObject();
+        json.addProperty("exito", true);
+        json.addProperty("usuarioID", usuarioID);
+        json.addProperty("nombre", nombre);
+        json.addProperty("rol", rol);
+        enviarJSON(response, gson.toJson(json));
+    }
+
+    @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response) throws IOException {
-        configurarCORS(response);
+        configurarRespuestaJson(response);
+        String ruta = obtenerRuta(request);
+        if ("/api/logout".equals(ruta)) {
+            HttpSession session = request.getSession(false);
+            if (session != null) {
+                session.invalidate();
+            }
+            response.setStatus(HttpServletResponse.SC_OK);
+            JsonObject json = new JsonObject();
+            json.addProperty("exito", true);
+            json.addProperty("mensaje", "Sesion cerrada correctamente");
+            enviarJSON(response, gson.toJson(json));
+            return;
+        }
+
         try {
             JsonObject credenciales = gson.fromJson(request.getReader(), JsonObject.class);
             if (credenciales == null) {
@@ -43,6 +78,21 @@ public class LoginServlet extends HttpServlet {
 
             Usuario usuario = usuarioService.iniciarSesion(identificador, contrasena);
             if (usuario != null) {
+                HttpSession sesionAnterior = request.getSession(false);
+                if (sesionAnterior != null) {
+                    sesionAnterior.invalidate();
+                }
+                String nombreRol = (usuario.getRol() != null && usuario.getRol().getNombreRol() != null)
+                        ? usuario.getRol().getNombreRol()
+                        : "Cliente";
+                int rolID = (usuario.getRol() != null) ? usuario.getRol().getRolID() : 3;
+
+                HttpSession nuevaSesion = request.getSession(true);
+                nuevaSesion.setMaxInactiveInterval(TIMEOUT_SESION_SEGUNDOS);
+                nuevaSesion.setAttribute(AuthFilter.ATTR_USUARIO_ID, usuario.getUsuarioID());
+                nuevaSesion.setAttribute(AuthFilter.ATTR_ROL, nombreRol);
+                nuevaSesion.setAttribute(AuthFilter.ATTR_NOMBRE, usuario.getNombre());
+
                 response.setStatus(HttpServletResponse.SC_OK);
                 JsonObject json = new JsonObject();
                 json.addProperty("exito", true);
@@ -50,32 +100,33 @@ public class LoginServlet extends HttpServlet {
                 json.addProperty("usuarioID", usuario.getUsuarioID());
                 json.addProperty("nombre", usuario.getNombre());
                 json.addProperty("correo", usuario.getCorreo());
-                if (usuario.getRol() != null) {
-                    json.addProperty("rolID", usuario.getRol().getRolID());
-                    json.addProperty("rol", usuario.getRol().getNombreRol());
-                } else {
-                    json.addProperty("rolID", 3);
-                    json.addProperty("rol", "Cliente");
-                }
+                json.addProperty("rolID", rolID);
+                json.addProperty("rol", nombreRol);
                 enviarJSON(response, gson.toJson(json));
             } else {
-                manejarError(response, HttpServletResponse.SC_UNAUTHORIZED, "Credenciales incorrectas");
+                manejarError(response, HttpServletResponse.SC_UNAUTHORIZED, "Credenciales invalidas");
             }
         } catch (Exception e) {
-            manejarError(response, HttpServletResponse.SC_BAD_REQUEST, "Error al procesar el inicio de sesion: " + e.getMessage());
+            System.err.println("ERROR LoginServlet: " + e.getMessage());
+            manejarError(response, HttpServletResponse.SC_BAD_REQUEST, "Error al procesar el inicio de sesion");
         }
     }
 
     @Override
     protected void doOptions(HttpServletRequest req, HttpServletResponse resp) throws IOException {
-        configurarCORS(resp);
-        resp.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
+        configurarRespuestaJson(resp);
+        resp.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
         resp.setHeader("Access-Control-Allow-Headers", "Content-Type");
         resp.setStatus(HttpServletResponse.SC_OK);
     }
 
-    private void configurarCORS(HttpServletResponse response) {
-        response.setHeader("Access-Control-Allow-Origin", "*");
+    private String obtenerRuta(HttpServletRequest request) {
+        String contextPath = request.getContextPath() == null ? "" : request.getContextPath();
+        String uri = request.getRequestURI() == null ? "" : request.getRequestURI();
+        return uri.startsWith(contextPath) ? uri.substring(contextPath.length()) : uri;
+    }
+
+    private void configurarRespuestaJson(HttpServletResponse response) {
         response.setContentType("application/json");
         response.setCharacterEncoding("UTF-8");
     }

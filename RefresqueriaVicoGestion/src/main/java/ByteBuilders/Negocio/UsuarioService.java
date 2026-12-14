@@ -3,6 +3,7 @@ package ByteBuilders.Negocio;
 import ByteBuilders.Entidad.Usuario;
 import ByteBuilders.Persistencia.UsuarioDAO;
 import java.util.List;
+import java.util.Map;
 import java.util.regex.Pattern;
 
 public class UsuarioService {
@@ -72,6 +73,10 @@ public class UsuarioService {
             throw new IllegalStateException("Ya existe un usuario registrado con ese correo o telefono.");
         }
 
+        String rawPass = usuario.getContrasenaHash().trim();
+        if (!PasswordUtil.esHash(rawPass)) {
+            usuario.setContrasenaHash(PasswordUtil.generarHash(rawPass));
+        }
         return usuarioDAO.insertar(usuario);
     }
 
@@ -90,6 +95,12 @@ public class UsuarioService {
             throw new IllegalStateException("El correo o telefono ya pertenece a otro usuario.");
         }
 
+        if (usuario.getContrasenaHash() != null && !usuario.getContrasenaHash().trim().isEmpty()) {
+            String rawPass = usuario.getContrasenaHash().trim();
+            if (!PasswordUtil.esHash(rawPass)) {
+                usuario.setContrasenaHash(PasswordUtil.generarHash(rawPass));
+            }
+        }
         return usuarioDAO.actualizar(usuario);
     }
 
@@ -125,9 +136,33 @@ public class UsuarioService {
     public Usuario iniciarSesion(String identificador, String contrasena) {
         String errorValidacion = validarCredencialesEntrada(identificador, contrasena);
         if (errorValidacion != null) {
-            System.out.println("Validacion login fallida: " + errorValidacion);
             return null;
         }
-        return usuarioDAO.obtenerPorCredenciales(identificador.trim(), contrasena);
+        Usuario usuario = usuarioDAO.obtenerPorIdentificador(identificador.trim());
+        if (usuario == null || !PasswordUtil.verificar(contrasena, usuario.getContrasenaHash())) {
+            return null;
+        }
+        if (!PasswordUtil.esHash(usuario.getContrasenaHash())) {
+            usuarioDAO.actualizarContrasenaHash(usuario.getUsuarioID(), PasswordUtil.generarHash(contrasena));
+        }
+        usuario.setContrasenaHash(null);
+        return usuario;
+    }
+
+    /**
+     * Migra todas las contrasenas en texto plano existentes a formato PBKDF2.
+     */
+    public int migrarContrasenasPendientes() {
+        Map<Integer, String> pendientes = usuarioDAO.obtenerContrasenasPendientesMigracion();
+        int migradas = 0;
+        for (Map.Entry<Integer, String> entry : pendientes.entrySet()) {
+            String valor = entry.getValue();
+            if (valor != null && !valor.trim().isEmpty() && !PasswordUtil.esHash(valor)) {
+                if (usuarioDAO.actualizarContrasenaHash(entry.getKey(), PasswordUtil.generarHash(valor))) {
+                    migradas++;
+                }
+            }
+        }
+        return migradas;
     }
 }

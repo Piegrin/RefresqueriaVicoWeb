@@ -25,11 +25,22 @@
         if (adminNameEl && nombre) {
             adminNameEl.textContent = nombre.split(' ')[0];
         }
+
+        fetch('api/sesion').then(function (resp) {
+            if (resp.status === 401) {
+                sessionStorage.clear();
+                window.location.replace('Login.html');
+            }
+        }).catch(function () {
+            // Mantiene sesion local si ocurre un fallo transitorio de red
+        });
         return true;
     };
 
     window.cerrarSesionCompleta = function () {
-        sessionStorage.clear();
-        window.location.href = 'Login.html';
+        fetch('api/logout', { method: 'POST' }).finally(function () {
+            sessionStorage.clear();
+            window.location.href = 'Login.html';
+        });
     };
 })();

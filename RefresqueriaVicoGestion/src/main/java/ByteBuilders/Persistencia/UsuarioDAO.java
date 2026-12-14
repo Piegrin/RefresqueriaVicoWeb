@@ -6,7 +6,7 @@ import java.util.*;
 
 public class UsuarioDAO {
 
-    private Usuario mapearUsuario(ResultSet rs, RolDAO rolDAO) throws SQLException {
+    private Usuario mapearUsuario(ResultSet rs, RolDAO rolDAO, boolean incluirHash) throws SQLException {
         Rol rol = null;
         int rolID = rs.getInt("RolID");
         if (rolID > 0) {
@@ -17,7 +17,7 @@ public class UsuarioDAO {
                 rs.getString("Nombre"),
                 rs.getString("Correo"),
                 rs.getString("Telefono"),
-                rs.getString("ContrasenaHash"),
+                incluirHash ? rs.getString("ContrasenaHash") : null,
                 rol,
                 rs.getTimestamp("FechaCreacion")
         );
@@ -33,7 +33,7 @@ public class UsuarioDAO {
                 stmt.setInt(1, id);
                 try (ResultSet rs = stmt.executeQuery()) {
                     if (rs.next()) {
-                        return mapearUsuario(rs, new RolDAO());
+                        return mapearUsuario(rs, new RolDAO(), false);
                     }
                 }
             }
@@ -55,7 +55,7 @@ public class UsuarioDAO {
                  ResultSet rs = stmt.executeQuery()) {
                 RolDAO rolDAO = new RolDAO();
                 while (rs.next()) {
-                    lista.add(mapearUsuario(rs, rolDAO));
+                    lista.add(mapearUsuario(rs, rolDAO, false));
                 }
             }
         } catch (SQLException e) {
@@ -218,8 +218,14 @@ public class UsuarioDAO {
         }
     }
 
-    public Usuario obtenerPorCredenciales(String identificador, String contrasena) {
-        String sql = "SELECT * FROM Usuarios WHERE (Correo = ? OR Telefono = ?) AND ContrasenaHash = ?";
+    /**
+     * Busca un usuario por correo o telefono incluyendo su hash almacenado para verificar login.
+     */
+    public Usuario obtenerPorIdentificador(String identificador) {
+        if (identificador == null || identificador.trim().isEmpty()) {
+            return null;
+        }
+        String sql = "SELECT * FROM Usuarios WHERE LOWER(Correo) = LOWER(?) OR Telefono = ?";
         try (Connection conn = ConexionBD.obtenerConexion()) {
             if (conn == null) {
                 return null;
@@ -228,10 +234,9 @@ public class UsuarioDAO {
                 String valor = identificador.trim();
                 stmt.setString(1, valor);
                 stmt.setString(2, valor);
-                stmt.setString(3, contrasena);
                 try (ResultSet rs = stmt.executeQuery()) {
                     if (rs.next()) {
-                        return mapearUsuario(rs, new RolDAO());
+                        return mapearUsuario(rs, new RolDAO(), true);
                     }
                 }
             }
@@ -239,5 +244,51 @@ public class UsuarioDAO {
             e.printStackTrace();
         }
         return null;
+    }
+
+    /**
+     * Actualiza unicamente el hash de contrasena de un usuario existente.
+     */
+    public boolean actualizarContrasenaHash(int usuarioID, String nuevoHash) {
+        if (usuarioID <= 0 || nuevoHash == null || nuevoHash.isEmpty()) {
+            return false;
+        }
+        String sql = "UPDATE Usuarios SET ContrasenaHash = ? WHERE UsuarioID = ?";
+        try (Connection conn = ConexionBD.obtenerConexion()) {
+            if (conn == null) {
+                return false;
+            }
+            try (PreparedStatement stmt = conn.prepareStatement(sql)) {
+                stmt.setString(1, nuevoHash);
+                stmt.setInt(2, usuarioID);
+                return stmt.executeUpdate() > 0;
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+
+    /**
+     * Obtiene usuarios con contrasenas heredadas pendientes de migracion a PBKDF2.
+     */
+    public Map<Integer, String> obtenerContrasenasPendientesMigracion() {
+        Map<Integer, String> pendientes = new HashMap<>();
+        String sql = "SELECT UsuarioID, ContrasenaHash FROM Usuarios "
+                + "WHERE ContrasenaHash NOT LIKE 'pbkdf2$%' AND ContrasenaHash NOT LIKE 'sha256$%'";
+        try (Connection conn = ConexionBD.obtenerConexion()) {
+            if (conn == null) {
+                return pendientes;
+            }
+            try (PreparedStatement stmt = conn.prepareStatement(sql);
+                 ResultSet rs = stmt.executeQuery()) {
+                while (rs.next()) {
+                    pendientes.put(rs.getInt("UsuarioID"), rs.getString("ContrasenaHash"));
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return pendientes;
     }
 }

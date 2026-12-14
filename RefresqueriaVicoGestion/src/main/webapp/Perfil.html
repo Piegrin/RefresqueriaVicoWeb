@@ -212,8 +212,10 @@
                 cancelButtonText: 'Cancelar'
             }).then((result) => {
                 if (result.isConfirmed) {
-                    sessionStorage.clear();
-                    window.location.href = 'Login.html';
+                    fetch('api/logout', { method: 'POST' }).finally(() => {
+                        sessionStorage.clear();
+                        window.location.href = 'Login.html';
+                    });
                 }
             });
         }

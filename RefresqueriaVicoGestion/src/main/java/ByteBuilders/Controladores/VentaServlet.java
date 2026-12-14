@@ -1,6 +1,7 @@
 package ByteBuilders.Controladores;
 
 import ByteBuilders.Negocio.VentaService;
+import ByteBuilders.Entidad.Usuario;
 import ByteBuilders.Entidad.Venta;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
@@ -38,7 +39,8 @@ public class VentaServlet extends HttpServlet {
         } catch (NumberFormatException e) {
             manejarError(response, HttpServletResponse.SC_BAD_REQUEST, "ID de venta invalido");
         } catch (Exception e) {
-            manejarError(response, HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "Error al consultar ventas: " + e.getMessage());
+            System.err.println("ERROR VentaServlet doGet: " + e.getMessage());
+            manejarError(response, HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "Error al consultar ventas");
         }
     }
 
@@ -46,11 +48,22 @@ public class VentaServlet extends HttpServlet {
     protected void doPost(HttpServletRequest request, HttpServletResponse response) throws IOException {
         configurarCORS(response);
         try {
+            HttpSession session = request.getSession(false);
+            Integer usuarioID = session == null ? null : (Integer) session.getAttribute(AuthFilter.ATTR_USUARIO_ID);
+            if (usuarioID == null) {
+                manejarError(response, HttpServletResponse.SC_UNAUTHORIZED, "Sesion requerida para registrar venta");
+                return;
+            }
+
             Venta venta = gson.fromJson(request.getReader(), Venta.class);
             if (venta == null || venta.getDetalles() == null || venta.getDetalles().isEmpty()) {
                 manejarError(response, HttpServletResponse.SC_BAD_REQUEST, "La venta debe incluir al menos un producto");
                 return;
             }
+            Usuario empleadoSesion = new Usuario();
+            empleadoSesion.setUsuarioID(usuarioID);
+            venta.setEmpleado(empleadoSesion);
+
             boolean resultado = ventaService.realizarVenta(venta);
             if (resultado) {
                 response.setStatus(HttpServletResponse.SC_CREATED);
@@ -63,7 +76,8 @@ public class VentaServlet extends HttpServlet {
                 manejarError(response, HttpServletResponse.SC_CONFLICT, "No se pudo completar la venta (stock insuficiente, moneda invalida, efectivo insuficiente o error de registro)");
             }
         } catch (Exception e) {
-            manejarError(response, HttpServletResponse.SC_BAD_REQUEST, "Error al registrar la venta: " + e.getMessage());
+            System.err.println("ERROR VentaServlet doPost: " + e.getMessage());
+            manejarError(response, HttpServletResponse.SC_BAD_REQUEST, "Error al registrar la venta");
         }
     }
 
@@ -76,7 +90,6 @@ public class VentaServlet extends HttpServlet {
     }
 
     private void configurarCORS(HttpServletResponse response) {
-        response.setHeader("Access-Control-Allow-Origin", "*");
         response.setContentType("application/json");
         response.setCharacterEncoding("UTF-8");
     }

@@ -1,6 +1,7 @@
 package ByteBuilders.Controladores;
 
 import ByteBuilders.Negocio.UsuarioService;
+import ByteBuilders.Entidad.Rol;
 import ByteBuilders.Entidad.Usuario;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
@@ -43,7 +44,8 @@ public class UsuarioServlet extends HttpServlet {
         } catch (IllegalArgumentException e) {
             manejarError(response, HttpServletResponse.SC_BAD_REQUEST, e.getMessage());
         } catch (Exception e) {
-            manejarError(response, HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "Error interno al consultar usuarios: " + e.getMessage());
+            System.err.println("ERROR UsuarioServlet doGet: " + e.getMessage());
+            manejarError(response, HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "Error interno al consultar usuarios.");
         }
     }
 
@@ -55,6 +57,10 @@ public class UsuarioServlet extends HttpServlet {
             if (usuario == null) {
                 manejarError(response, HttpServletResponse.SC_BAD_REQUEST, "El cuerpo de la peticion esta vacio o es invalido.");
                 return;
+            }
+
+            if (!esAdministrador(request)) {
+                usuario.setRol(new Rol(3, "Cliente", null));
             }
 
             boolean resultado = usuarioService.crearUsuario(usuario);
@@ -71,7 +77,8 @@ public class UsuarioServlet extends HttpServlet {
         } catch (IllegalStateException e) {
             manejarError(response, HttpServletResponse.SC_CONFLICT, e.getMessage());
         } catch (Exception e) {
-            manejarError(response, HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "Error interno al crear usuario: " + e.getMessage());
+            System.err.println("ERROR UsuarioServlet doPost: " + e.getMessage());
+            manejarError(response, HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "Error interno al crear usuario.");
         }
     }
 
@@ -79,10 +86,22 @@ public class UsuarioServlet extends HttpServlet {
     protected void doPut(HttpServletRequest request, HttpServletResponse response) throws IOException {
         configurarCORS(response);
         try {
+            HttpSession session = request.getSession(false);
+            Integer sessionUsuarioID = session == null ? null : (Integer) session.getAttribute(AuthFilter.ATTR_USUARIO_ID);
+            if (sessionUsuarioID == null) {
+                manejarError(response, HttpServletResponse.SC_UNAUTHORIZED, "Sesion requerida.");
+                return;
+            }
+
             Usuario usuario = gson.fromJson(request.getReader(), Usuario.class);
             if (usuario == null) {
                 manejarError(response, HttpServletResponse.SC_BAD_REQUEST, "El cuerpo de la peticion esta vacio o es invalido.");
                 return;
+            }
+
+            if (!esAdministrador(request)) {
+                usuario.setUsuarioID(sessionUsuarioID);
+                usuario.setRol(null);
             }
 
             boolean resultado = usuarioService.actualizarUsuario(usuario);
@@ -99,7 +118,8 @@ public class UsuarioServlet extends HttpServlet {
         } catch (IllegalStateException e) {
             manejarError(response, HttpServletResponse.SC_CONFLICT, e.getMessage());
         } catch (Exception e) {
-            manejarError(response, HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "Error interno al actualizar usuario: " + e.getMessage());
+            System.err.println("ERROR UsuarioServlet doPut: " + e.getMessage());
+            manejarError(response, HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "Error interno al actualizar usuario.");
         }
     }
 
@@ -130,7 +150,8 @@ public class UsuarioServlet extends HttpServlet {
         } catch (IllegalStateException e) {
             manejarError(response, HttpServletResponse.SC_CONFLICT, e.getMessage());
         } catch (Exception e) {
-            manejarError(response, HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "Error interno al eliminar usuario: " + e.getMessage());
+            System.err.println("ERROR UsuarioServlet doDelete: " + e.getMessage());
+            manejarError(response, HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "Error interno al eliminar usuario.");
         }
     }
 
@@ -142,8 +163,16 @@ public class UsuarioServlet extends HttpServlet {
         resp.setStatus(HttpServletResponse.SC_OK);
     }
 
+    private boolean esAdministrador(HttpServletRequest request) {
+        HttpSession session = request.getSession(false);
+        if (session == null) {
+            return false;
+        }
+        Object rol = session.getAttribute(AuthFilter.ATTR_ROL);
+        return rol != null && "Administrador".equalsIgnoreCase(rol.toString());
+    }
+
     private void configurarCORS(HttpServletResponse response) {
-        response.setHeader("Access-Control-Allow-Origin", "*");
         response.setContentType("application/json");
         response.setCharacterEncoding("UTF-8");
     }
