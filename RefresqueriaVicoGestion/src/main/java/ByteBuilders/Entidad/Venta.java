@@ -3,16 +3,39 @@ package ByteBuilders.Entidad;
 import java.sql.Timestamp;
 import java.util.List;
 
+/**
+ * Venta de mostrador o pedido en linea. Ambos se guardan en Ventas y DetallesVenta.
+ *
+ * Pedido en linea: TipoVenta EnLinea, MetodoPago Tarjeta.
+ * Estados del pedido: Recibido -> EnPreparacion -> ListoParaRecoger -> Entregado.
+ * Se puede pasar a Cancelado mientras esta en Recibido o EnPreparacion.
+ * Venta de mostrador: TipoVenta PuntoDeVenta, Estado Completada.
+ */
 public class Venta {
+
+    public static final String TIPO_PUNTO_DE_VENTA = "PuntoDeVenta";
+    public static final String TIPO_EN_LINEA = "EnLinea";
+
+    public static final String METODO_EFECTIVO = "Efectivo";
+    public static final String METODO_TARJETA = "Tarjeta";
+
+    public static final String ESTADO_COMPLETADA = "Completada";
+    public static final String ESTADO_RECIBIDO = "Recibido";
+    public static final String ESTADO_EN_PREPARACION = "EnPreparacion";
+    public static final String ESTADO_LISTO_PARA_RECOGER = "ListoParaRecoger";
+    public static final String ESTADO_ENTREGADO = "Entregado";
+    public static final String ESTADO_CANCELADO = "Cancelado";
+
     private int ventaID;
     private Usuario cliente;
     private Usuario empleado;
-    private String tipoVenta; // PuntoDeVenta o EnLinea
-    private String estado;    // Completada, Recibido, EnPreparacion, ListoParaRecoger
+    private String tipoVenta;
+    private String estado;
     private double montoTotal;
     private double montoEntregado;
     private double cambio;
     private String moneda;
+    private String metodoPago;
     private Timestamp fechaCreacion;
     private List<DetalleVenta> detalles;
 
@@ -80,6 +103,13 @@ public class Venta {
 
     public String getMoneda() { return moneda; }
     public void setMoneda(String moneda) { this.moneda = moneda; }
+
+    public String getMetodoPago() { return metodoPago; }
+    public void setMetodoPago(String metodoPago) { this.metodoPago = metodoPago; }
+
+    public boolean esPedidoEnLinea() {
+        return TIPO_EN_LINEA.equals(tipoVenta);
+    }
 
     public Timestamp getFechaCreacion() {
         return fechaCreacion;
