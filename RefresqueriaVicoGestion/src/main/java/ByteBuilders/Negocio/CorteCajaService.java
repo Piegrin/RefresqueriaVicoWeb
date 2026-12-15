@@ -63,20 +63,24 @@ public class CorteCajaService {
             throw new IllegalArgumentException(error);
         }
 
-        // El resumen se consulta antes de validar el rol: si no hay conexión lanza
-        // SQLException, y así un fallo de conexión no se reporta como "no autorizado".
-        CorteCaja corte = corteCajaDAO.calcularResumenTurnoActual();
-        if (!esAdministrador(idUsuario)) {
-            throw new SecurityException("Solo el Administrador puede registrar cortes de caja.");
-        }
+        CorteCaja corte = new CorteCaja();
         corte.setIdUsuario(idUsuario);
         corte.setEfectivoContadoMXN(efectivoMXN);
         corte.setEfectivoContadoUSD(efectivoUSD);
-        corte.setDiferenciaMXN(efectivoMXN.subtract(corte.getTotalVentasMXN()));
-        corte.setDiferenciaUSD(efectivoUSD.subtract(corte.getTotalVentasUSD()));
         corte.setObservaciones(normalizarObservaciones(observaciones));
 
-        if (!corteCajaDAO.registrarCorte(corte)) {
+        // El DAO calcula los totales y guarda el corte en una sola transacción con
+        // las tablas bloqueadas, para que ninguna venta quede fuera de ambos cortes.
+        // El rol se valida ya con la conexión abierta: si no hay conexión lanza
+        // SQLException, y así un fallo de conexión no se reporta como "no autorizado".
+        boolean registrado = corteCajaDAO.registrarCorteDelTurno(corte, c -> {
+            if (!esAdministrador(idUsuario)) {
+                throw new SecurityException("Solo el Administrador puede registrar cortes de caja.");
+            }
+            c.setDiferenciaMXN(efectivoMXN.subtract(c.getTotalVentasMXN()));
+            c.setDiferenciaUSD(efectivoUSD.subtract(c.getTotalVentasUSD()));
+        });
+        if (!registrado) {
             throw new SQLException("La base de datos no registró el corte de caja.");
         }
         return corte;

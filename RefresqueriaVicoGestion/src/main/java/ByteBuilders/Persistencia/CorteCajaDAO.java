@@ -7,8 +7,10 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
 
 public class CorteCajaDAO {
 
@@ -18,10 +20,14 @@ public class CorteCajaDAO {
     private static final String ESTADO_COMPLETADA = "Completada";
 
     /*
-     * El turno actual abarca las ventas posteriores al último corte registrado.
-     * Si todavía no existe ningún corte, el turno inicia al comienzo del día.
-     * Solo se suman ventas completadas y pagadas en efectivo, que son las que
-     * deben estar físicamente en caja; MontoTotal ya está en la moneda de la venta.
+     * El turno actual abarca las ventas desde el último corte registrado
+     * (>= FechaCorte anterior). Si todavía no existe ningún corte, el turno
+     * inicia al comienzo del día. Solo se suman ventas completadas y pagadas en
+     * efectivo, que son las que deben estar físicamente en caja; MontoTotal ya
+     * está en la moneda de la venta.
+     *
+     * Rango de cada corte: [FechaCorte anterior, FechaCorte nueva). Así una venta
+     * cae exactamente en un corte, aunque tenga el mismo segundo que el corte.
      */
     private static final String SQL_RESUMEN_TURNO =
             "SELECT "
@@ -30,15 +36,25 @@ public class CorteCajaDAO {
             + "COUNT(*) AS TotalTransacciones "
             + "FROM Ventas "
             + "WHERE MetodoPago = ? AND Estado = ? AND Moneda IN (?, ?) "
-            + "AND FechaCreacion > COALESCE((SELECT MAX(FechaCorte) FROM CortesCaja), CURDATE())";
+            + "AND FechaCreacion >= COALESCE((SELECT MAX(FechaCorte) FROM CortesCaja), CURDATE())";
+
+    /** Límite superior exclusivo: la hora fija del corte que se está registrando. */
+    private static final String SQL_RESUMEN_HASTA_CORTE = SQL_RESUMEN_TURNO + " AND FechaCreacion < ?";
+
+    /*
+     * Mientras se calcula y se guarda el corte, nadie puede insertar ventas ni
+     * otro corte: una venta nueva espera a que termine el corte y cae en el
+     * siguiente. LOCK TABLES espera también a que terminen las ventas que ya
+     * estaban en una transacción abierta.
+     */
+    private static final String SQL_BLOQUEAR = "LOCK TABLES Ventas READ, CortesCaja WRITE";
+    private static final String SQL_DESBLOQUEAR = "UNLOCK TABLES";
+    private static final String SQL_HORA_CORTE = "SELECT NOW()";
 
     private static final String SQL_INSERTAR =
-            "INSERT INTO CortesCaja (IDUsuario, TotalVentasMXN, TotalVentasUSD, "
+            "INSERT INTO CortesCaja (FechaCorte, IDUsuario, TotalVentasMXN, TotalVentasUSD, "
             + "EfectivoContadoMXN, EfectivoContadoUSD, DiferenciaMXN, DiferenciaUSD, "
-            + "TotalTransacciones, Observaciones) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
-
-    private static final String SQL_FECHA_POR_ID =
-            "SELECT FechaCorte FROM CortesCaja WHERE CorteID = ?";
+            + "TotalTransacciones, Observaciones) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
     private static final String SQL_OBTENER_TODOS =
             "SELECT c.CorteID, c.FechaCorte, c.IDUsuario, u.Nombre AS NombreUsuario, "
@@ -56,71 +72,123 @@ public class CorteCajaDAO {
      * @throws SQLException si no hay conexión o falla la consulta.
      */
     public CorteCaja calcularResumenTurnoActual() throws SQLException {
-        try (Connection conn = abrirConexion();
-             PreparedStatement stmt = conn.prepareStatement(SQL_RESUMEN_TURNO)) {
+        try (Connection conn = abrirConexion()) {
+            CorteCaja resumen = new CorteCaja();
+            llenarResumen(conn, resumen, null);
+            return resumen;
+        }
+    }
 
+    /**
+     * Calcula el resumen del turno y registra el corte como una sola operación
+     * atómica: una conexión, una transacción y las tablas Ventas y CortesCaja
+     * bloqueadas. Primero se fija la hora del corte, después se suman las ventas
+     * con FechaCreacion &gt;= corte anterior y &lt; hora del corte, y el corte se
+     * guarda con esa misma hora. Nunca modifica ni borra cortes anteriores.
+     *
+     * @param corte           trae IDUsuario, efectivo contado y observaciones;
+     *                        aquí se le asignan los totales, el ID y la fecha.
+     * @param completarArqueo recibe el corte con los totales ya calculados para
+     *                        aplicar las reglas de negocio (rol, diferencias)
+     *                        antes de insertarlo; si lanza una excepción no se
+     *                        guarda nada.
+     * @return true si el registro se insertó.
+     * @throws IllegalArgumentException si el corte es nulo.
+     * @throws SQLException si no hay conexión o falla la operación.
+     */
+    public boolean registrarCorteDelTurno(CorteCaja corte, Consumer<CorteCaja> completarArqueo)
+            throws SQLException {
+        if (corte == null) {
+            throw new IllegalArgumentException("El corte de caja a registrar no puede ser nulo.");
+        }
+
+        try (Connection conn = abrirConexion()) {
+            conn.setAutoCommit(false);
+            try (Statement stmt = conn.createStatement()) {
+                stmt.execute(SQL_BLOQUEAR);
+            }
+            try {
+                Timestamp horaCorte = obtenerHoraCorte(conn);
+                llenarResumen(conn, corte, horaCorte);
+                completarArqueo.accept(corte);
+
+                if (!insertarCorte(conn, corte, horaCorte)) {
+                    conn.rollback();
+                    return false;
+                }
+                conn.commit();
+                corte.setFechaCorte(horaCorte);
+                return true;
+            } catch (SQLException | RuntimeException e) {
+                conn.rollback();
+                throw e;
+            } finally {
+                try (Statement stmt = conn.createStatement()) {
+                    stmt.execute(SQL_DESBLOQUEAR);
+                }
+                conn.setAutoCommit(true);
+            }
+        }
+    }
+
+    /** Hora del servidor de BD, ya con las tablas bloqueadas. */
+    private Timestamp obtenerHoraCorte(Connection conn) throws SQLException {
+        try (PreparedStatement stmt = conn.prepareStatement(SQL_HORA_CORTE);
+             ResultSet rs = stmt.executeQuery()) {
+            if (!rs.next()) {
+                throw new SQLException("No se pudo obtener la hora del corte.");
+            }
+            return rs.getTimestamp(1);
+        }
+    }
+
+    /**
+     * Copia al corte los totales del turno.
+     *
+     * @param hasta límite superior exclusivo; null para incluir hasta este momento.
+     */
+    private void llenarResumen(Connection conn, CorteCaja corte, Timestamp hasta) throws SQLException {
+        String sql = hasta == null ? SQL_RESUMEN_TURNO : SQL_RESUMEN_HASTA_CORTE;
+        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setString(1, MONEDA_MXN);
             stmt.setString(2, MONEDA_USD);
             stmt.setString(3, METODO_PAGO_EFECTIVO);
             stmt.setString(4, ESTADO_COMPLETADA);
             stmt.setString(5, MONEDA_MXN);
             stmt.setString(6, MONEDA_USD);
+            if (hasta != null) {
+                stmt.setTimestamp(7, hasta);
+            }
 
-            CorteCaja resumen = new CorteCaja();
             try (ResultSet rs = stmt.executeQuery()) {
                 if (rs.next()) {
-                    resumen.setTotalVentasMXN(rs.getBigDecimal("TotalVentasMXN"));
-                    resumen.setTotalVentasUSD(rs.getBigDecimal("TotalVentasUSD"));
-                    resumen.setTotalTransacciones(rs.getInt("TotalTransacciones"));
+                    corte.setTotalVentasMXN(rs.getBigDecimal("TotalVentasMXN"));
+                    corte.setTotalVentasUSD(rs.getBigDecimal("TotalVentasUSD"));
+                    corte.setTotalTransacciones(rs.getInt("TotalTransacciones"));
                 }
             }
-            return resumen;
         }
     }
 
-    /**
-     * Inserta un nuevo corte; nunca modifica ni borra cortes anteriores.
-     * La fecha la asigna la base de datos (DEFAULT CURRENT_TIMESTAMP) y se
-     * copia al objeto junto con el CorteID generado.
-     *
-     * @return true si el registro se insertó.
-     * @throws IllegalArgumentException si el corte es nulo.
-     * @throws SQLException si no hay conexión o falla la inserción.
-     */
-    public boolean registrarCorte(CorteCaja corte) throws SQLException {
-        if (corte == null) {
-            throw new IllegalArgumentException("El corte de caja a registrar no puede ser nulo.");
-        }
-
-        try (Connection conn = abrirConexion();
-             PreparedStatement stmt = conn.prepareStatement(SQL_INSERTAR, Statement.RETURN_GENERATED_KEYS)) {
-
-            stmt.setInt(1, corte.getIdUsuario());
-            stmt.setBigDecimal(2, corte.getTotalVentasMXN());
-            stmt.setBigDecimal(3, corte.getTotalVentasUSD());
-            stmt.setBigDecimal(4, corte.getEfectivoContadoMXN());
-            stmt.setBigDecimal(5, corte.getEfectivoContadoUSD());
-            stmt.setBigDecimal(6, corte.getDiferenciaMXN());
-            stmt.setBigDecimal(7, corte.getDiferenciaUSD());
-            stmt.setInt(8, corte.getTotalTransacciones());
-            stmt.setString(9, corte.getObservaciones());
+    private boolean insertarCorte(Connection conn, CorteCaja corte, Timestamp horaCorte) throws SQLException {
+        try (PreparedStatement stmt = conn.prepareStatement(SQL_INSERTAR, Statement.RETURN_GENERATED_KEYS)) {
+            stmt.setTimestamp(1, horaCorte);
+            stmt.setInt(2, corte.getIdUsuario());
+            stmt.setBigDecimal(3, corte.getTotalVentasMXN());
+            stmt.setBigDecimal(4, corte.getTotalVentasUSD());
+            stmt.setBigDecimal(5, corte.getEfectivoContadoMXN());
+            stmt.setBigDecimal(6, corte.getEfectivoContadoUSD());
+            stmt.setBigDecimal(7, corte.getDiferenciaMXN());
+            stmt.setBigDecimal(8, corte.getDiferenciaUSD());
+            stmt.setInt(9, corte.getTotalTransacciones());
+            stmt.setString(10, corte.getObservaciones());
 
             if (stmt.executeUpdate() == 0) {
                 return false;
             }
-
             try (ResultSet llaves = stmt.getGeneratedKeys()) {
                 if (llaves.next()) {
                     corte.setCorteID(llaves.getInt(1));
-                }
-            }
-
-            try (PreparedStatement stmtFecha = conn.prepareStatement(SQL_FECHA_POR_ID)) {
-                stmtFecha.setInt(1, corte.getCorteID());
-                try (ResultSet rs = stmtFecha.executeQuery()) {
-                    if (rs.next()) {
-                        corte.setFechaCorte(rs.getTimestamp("FechaCorte"));
-                    }
                 }
             }
             return true;
