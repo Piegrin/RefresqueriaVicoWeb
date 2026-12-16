@@ -49,6 +49,8 @@
             <div class="lg:w-1/3">
                 <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 sticky top-24">
                     <h2 class="text-xl font-bold text-gray-900 mb-6">Resumen de tu pedido</h2>
+
+                    <ul id="summary-items" class="mb-4 space-y-2 text-sm text-gray-600"></ul>
                     
                     <div class="flex justify-between mb-4 text-gray-600">
                         <span>Subtotal (<span id="summary-count">0</span> productos)</span>
@@ -117,6 +119,7 @@
                 btnCheckout.disabled = true;
                 btnCheckout.classList.add('opacity-50', 'cursor-not-allowed');
                 updateSummary(0, 0);
+                renderSummaryItems([]);
                 return;
             }
 
@@ -145,6 +148,7 @@
                             <div>
                                 <h3 class="text-lg font-bold text-gray-900">${p.nombre}</h3>
                                 <p class="mt-1 text-sm text-gray-500">${p.categoria?.nombreCategoria || 'Refrescos'}</p>
+                                <p class="mt-1 text-sm text-gray-600">Precio unitario: $${Number(p.precio).toFixed(2)}</p>
                             </div>
                             <p class="text-xl font-black text-gray-900 sm:ml-4">$${(p.precio * item.cantidad).toFixed(2)}</p>
                         </div>
@@ -164,6 +168,24 @@
             });
 
             updateSummary(totalItems, subtotal);
+            renderSummaryItems(cart);
+        }
+
+        function renderSummaryItems(cart) {
+            const ul = document.getElementById('summary-items');
+            ul.innerHTML = '';
+            cart.forEach(item => {
+                const p = item.producto;
+                const li = document.createElement('li');
+                li.className = 'flex justify-between gap-2';
+                const izq = document.createElement('span');
+                izq.textContent = `${p.nombre} × ${item.cantidad} ($${Number(p.precio).toFixed(2)} c/u)`;
+                const der = document.createElement('span');
+                der.className = 'font-medium text-gray-900 whitespace-nowrap';
+                der.textContent = '$' + (p.precio * item.cantidad).toFixed(2);
+                li.append(izq, der);
+                ul.appendChild(li);
+            });
         }
 
         function changeQuantity(index, delta) {
@@ -211,12 +233,129 @@
         }
 
         function procederPago() {
+            const cart = getCart();
+            if (cart.length === 0) {
+                Swal.fire({ title: 'Carrito vacío', text: 'Agrega productos antes de pagar.', icon: 'warning', confirmButtonColor: '#eab308' });
+                return;
+            }
+            if (!sessionStorage.getItem('usuarioID')) {
+                Swal.fire({ title: 'Inicia sesión', text: 'Necesitas iniciar sesión para pagar tu pedido.', icon: 'info', confirmButtonColor: '#eab308' })
+                    .then(() => { window.location.href = 'Login.html'; });
+                return;
+            }
+
+            const total = cart.reduce((s, item) => s + item.producto.precio * item.cantidad, 0);
             Swal.fire({
-                title: '¡Próximamente!',
-                text: 'La pasarela de pago no se encuentra disponible por el momento. Estamos trabajando para habilitarla pronto.',
-                icon: 'info',
-                confirmButtonColor: '#eab308',
-                confirmButtonText: 'Entendido'
+                title: 'Pago con tarjeta',
+                html: `
+                    <p class="text-sm text-gray-600 mb-3">Total a pagar: <b>$${total.toFixed(2)}</b></p>
+                    <input id="tj-numero" class="swal2-input" placeholder="Número de tarjeta" inputmode="numeric" maxlength="19" autocomplete="off">
+                    <input id="tj-titular" class="swal2-input" placeholder="Nombre del titular" autocomplete="off">
+                    <div class="flex gap-2 justify-center">
+                        <input id="tj-venc" class="swal2-input" style="width:8rem" placeholder="MM/AA" maxlength="5" autocomplete="off">
+                        <input id="tj-cvv" class="swal2-input" style="width:6rem" placeholder="CVV" inputmode="numeric" maxlength="3" autocomplete="off">
+                    </div>
+                    <p class="text-xs text-gray-500 mt-3">Pago simulado. Tarjetas de prueba:<br>
+                        4242 4242 4242 4242 (aprobada) · 4000 0000 0000 0002 (rechazada)</p>`,
+                showCancelButton: true,
+                confirmButtonText: 'Pagar $' + total.toFixed(2),
+                cancelButtonText: 'Cancelar',
+                confirmButtonColor: '#111827',
+                focusConfirm: false,
+                showLoaderOnConfirm: true,
+                allowOutsideClick: () => !Swal.isLoading(),
+                preConfirm: () => {
+                    const tarjeta = {
+                        numero: document.getElementById('tj-numero').value.replace(/[\s-]/g, ''),
+                        titular: document.getElementById('tj-titular').value.trim(),
+                        vencimiento: document.getElementById('tj-venc').value.trim(),
+                        cvv: document.getElementById('tj-cvv').value.trim()
+                    };
+                    if (!/^\d{16}$/.test(tarjeta.numero)) return invalido('El número de tarjeta debe tener 16 dígitos.');
+                    if (!tarjeta.titular) return invalido('Escribe el nombre del titular.');
+                    if (!/^(0[1-9]|1[0-2])\/\d{2}$/.test(tarjeta.vencimiento)) return invalido('El vencimiento debe ser MM/AA.');
+                    if (!/^\d{3}$/.test(tarjeta.cvv)) return invalido('El CVV debe tener 3 dígitos.');
+                    return enviarPedido(cart, tarjeta);
+                }
+            }).then(result => {
+                if (result.isConfirmed && result.value) mostrarResultado(result.value);
+            });
+        }
+
+        function invalido(mensaje) {
+            Swal.showValidationMessage(mensaje);
+            return false;
+        }
+
+        async function enviarPedido(cart, tarjeta) {
+            const cuerpo = {
+                usuarioID: sessionStorage.getItem('usuarioID'),
+                items: cart.map(item => ({ productoID: item.producto.productoID, cantidad: item.cantidad })),
+                tarjeta
+            };
+            try {
+                const response = await fetch('api/pedidos', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'same-origin',
+                    body: JSON.stringify(cuerpo)
+                });
+                const data = await response.json().catch(() => ({ mensaje: 'Respuesta inválida del servidor.' }));
+                return { status: response.status, data };
+            } catch (e) {
+                return { status: 0, data: { mensaje: 'No se pudo conectar con el servidor. No se hizo ningún cobro.' } };
+            }
+        }
+
+        function mostrarResultado({ status, data }) {
+            if (status === 201 && data.exito) {
+                // Pedido creado: vaciar el carrito.
+                localStorage.removeItem(getCartKey());
+                renderCart();
+                const filas = (data.detalles || []).map(d => `
+                    <tr><td class="text-left py-1">${d.nombre}</td><td>${d.cantidad}</td>
+                        <td>$${Number(d.precioUnitario).toFixed(2)}</td><td class="text-right">$${Number(d.subtotal).toFixed(2)}</td></tr>`).join('');
+                Swal.fire({
+                    icon: 'success',
+                    title: `Pedido #${data.ventaID} confirmado`,
+                    html: `
+                        <p class="mb-3">Tu pago con tarjeta ${data.tarjeta} fue aprobado (autorización ${data.autorizacion}).</p>
+                        <table class="w-full text-sm mb-3">
+                            <thead><tr class="text-gray-500"><th class="text-left">Producto</th><th>Cant.</th><th>Precio</th><th class="text-right">Subtotal</th></tr></thead>
+                            <tbody>${filas}</tbody>
+                        </table>
+                        <p class="text-lg font-bold">Total pagado: $${Number(data.montoTotal).toFixed(2)}</p>
+                        <p class="text-sm text-gray-500 mt-2">Estado: ${data.estado}. Guarda tu número de pedido para recogerlo.</p>`,
+                    confirmButtonText: 'Seguir comprando',
+                    confirmButtonColor: '#eab308'
+                }).then(() => { window.location.href = 'home.html'; });
+                return;
+            }
+
+            if (status === 409 && data.faltantes) {
+                const lista = data.faltantes.map(f => `<li>${f.mensaje}</li>`).join('');
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Stock insuficiente',
+                    html: `<p class="mb-2">${data.mensaje}</p><ul class="text-left list-disc pl-6">${lista}</ul>
+                           <p class="text-sm text-gray-500 mt-2">Ajusta las cantidades de tu carrito e inténtalo de nuevo.</p>`,
+                    confirmButtonColor: '#eab308'
+                });
+                return;
+            }
+
+            if (status === 401) {
+                Swal.fire({ icon: 'info', title: 'Inicia sesión', text: data.mensaje, confirmButtonColor: '#eab308' })
+                    .then(() => { window.location.href = 'Login.html'; });
+                return;
+            }
+
+            // 402 pago rechazado, 400, 403, 503: el carrito se conserva.
+            Swal.fire({
+                icon: 'error',
+                title: status === 402 ? 'Pago rechazado' : 'No se pudo completar el pedido',
+                text: (data.mensaje || 'Ocurrió un error.') + ' Tu carrito se conservó.',
+                confirmButtonColor: '#eab308'
             });
         }
     </script>

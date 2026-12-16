@@ -43,6 +43,7 @@ public class LoginServlet extends HttpServlet {
 
             Usuario usuario = usuarioService.iniciarSesion(identificador, contrasena);
             if (usuario != null) {
+                guardarEnSesion(request, usuario);
                 response.setStatus(HttpServletResponse.SC_OK);
                 JsonObject json = new JsonObject();
                 json.addProperty("exito", true);
@@ -72,6 +73,20 @@ public class LoginServlet extends HttpServlet {
         resp.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
         resp.setHeader("Access-Control-Allow-Headers", "Content-Type");
         resp.setStatus(HttpServletResponse.SC_OK);
+    }
+
+    /**
+     * Guarda al usuario en la sesion del servidor para que otros servlets (p. ej. PedidoServlet)
+     * lo tomen de ahi y no del navegador. Se crea una sesion nueva en cada inicio de sesion.
+     */
+    private void guardarEnSesion(HttpServletRequest request, Usuario usuario) {
+        HttpSession anterior = request.getSession(false);
+        if (anterior != null) {
+            anterior.invalidate();
+        }
+        HttpSession sesion = request.getSession(true);
+        sesion.setAttribute("usuarioID", usuario.getUsuarioID());
+        sesion.setAttribute("rol", usuario.getRol() != null ? usuario.getRol().getNombreRol() : "Cliente");
     }
 
     private void configurarCORS(HttpServletResponse response) {
