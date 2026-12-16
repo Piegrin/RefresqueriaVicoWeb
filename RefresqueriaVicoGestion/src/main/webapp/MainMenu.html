@@ -35,6 +35,10 @@
                 <a href="MenuConsultas.html" class="flex items-center px-4 py-3 text-gray-400 hover:text-white hover:bg-gray-800 rounded-xl font-medium transition">
                     <i class="fa-solid fa-users-gear w-6"></i> Empleados
                 </a>
+                <a href="CorteCaja.html#resumenDesabasto" class="flex items-center px-4 py-3 text-gray-400 hover:text-white hover:bg-gray-800 rounded-xl font-medium transition">
+                    <i class="fa-solid fa-triangle-exclamation w-6"></i> Bajo inventario
+                    <span id="lowStockBadge" class="hidden ml-auto bg-red-500 text-white text-xs font-bold rounded-full px-2 py-1" aria-live="polite">0</span>
+                </a>
             </nav>
         </div>
         <div class="p-4 border-t border-gray-800">
@@ -111,6 +115,35 @@
                 </div>
             </div>
 
+            <!-- Panel de Alertas de Bajo Inventario -->
+            <section id="panelBajoInventario" class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-gray-100 pb-4 mb-4">
+                    <div class="flex items-center space-x-3">
+                        <div class="h-11 w-11 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center text-xl">
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-lg font-bold text-gray-900">Alertas de Bajo Inventario</h2>
+                            <p class="text-sm text-gray-500" id="subtituloAlertas">Consultando existencias en tiempo real...</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <button onclick="cargarAlertasInventario()" class="px-3 py-2 text-sm font-medium text-gray-600 bg-gray-100 hover:bg-gray-200 rounded-xl transition">
+                            <i class="fa-solid fa-rotate-right mr-1"></i> Actualizar
+                        </button>
+                        <a href="ConsultaProd.html" class="px-4 py-2 text-sm font-bold text-gray-900 bg-yellow-400 hover:bg-yellow-500 rounded-xl transition">
+                            <i class="fa-solid fa-boxes-stacked mr-1"></i> Ir a Inventario
+                        </a>
+                    </div>
+                </div>
+
+                <div id="listaAlertasInventario" class="space-y-3">
+                    <!-- Alertas renderizadas dinámicamente -->
+                </div>
+            </section>
+
+
+
             <!-- Panel Central Simulado -->
             <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 text-center mt-4">
                 <img src="Images/VicoLogo.svg" alt="Refresquería Vico" class="h-32 mx-auto mb-6 opacity-80" onerror="this.src='https://images.unsplash.com/photo-1622483767028-3f66f32aef97?w=500'; this.classList.add('rounded-full', 'object-cover', 'w-32')">
@@ -123,9 +156,140 @@
 
     <script src="js/auth-guard.js"></script>
     <script>
+       const NOTIFICACIONES_API_URL ='api/notificaciones';
+
         document.addEventListener('DOMContentLoaded', () => {
-            verificarAcceso(['Administrador']);
+            if(!verificarAcceso(['Administrador'])) return;
+            cargarAlertasInventario();
         });
+
+       function actualizarBadge(cantidad) {
+           const badge = document.getElementById('lowStockBadge');
+           if (!badge) return;
+
+           if (cantidad > 0) {
+               badge.textContent = cantidad;
+               badge.classList.remove('hidden');
+           } else {
+               badge.textContent = '0';
+               badge.classList.add('hidden');
+           }
+       }
+
+        function escaparHtml(texto){
+            const div = document.createElement('div');
+            div.textContent = texto ?? '';
+            return div.innerHTML;
+        }
+
+        async function cargarAlertasInventario(){
+            const contenedor = document.getElementById('listaAlertasInventario');
+            const subtitulo = document.getElementById('subtituloAlertas');
+
+            try{
+                const res = await fetch(NOTIFICACIONES_API_URL);
+                if (!res.ok) throw new Error('Error HTTP ${res.status}');
+
+                const data = await res.json();
+                const lista = Array.isArray(data) ? data : (data.notificaciones ?? []);
+
+                //Filtrar solo las notificaciones no leidas
+                const pendientes = lista.filter(n => !n.leida);
+
+                actualizarBadge(pendientes.length);
+
+                if(pendientes.length === 0){
+                    subtitulo.textContent = 'No hay alertas de inventario pendientes.';
+                    contenedor.innerHTML = `
+                    <div class="flex items-center p-4 rounded-xl bg-green-50 text-green-700 border border-green-100">
+                        <i class="fa-solid fa-circle-check text-xl mr-3"></i>
+                        <span class="text-sm font-medium">Sin alertas pendientes. El inventario se encuentra en niveles óptimos.</span>
+                    </div>
+                `;
+                    return;
+                }
+
+                subtitulo.textContent = `${pendientes.length} alerta(s) pendiente(s) de revisar.`;
+
+                contenedor.innerHTML = pendientes.map(n => {
+                    const id=n.notificacionID ?? n.NotificacionID ?? n.id ?? n.idNotificacion;
+                    const titulo = n.titulo ?? n.nombreProducto ?? n.producto ?? n.nombre ?? 'Alerta de inventario';
+                    const mensaje = n.mensaje ?? n.descripcion ?? 'Nivel crítico de inventario';
+                    const stock = n.stock ?? n.inventario ?? n.existencias;
+                    const esAgotado = Number(stock) === 0;
+
+                    const etiquetaStock = stock !== undefined && stock !== null
+                        ? (esAgotado
+                            ? `<span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-red-100 text-red-700">Agotado (0)</span>`
+                            : `<span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-100 text-amber-700">${escaparHtml(String(stock))} unidad(es)</span>`)
+                        : '';
+
+                    return `
+                        <div id="alerta-${escaparHtml(String(id))}" class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl border ${esAgotado ? 'border-red-200 bg-red-50/40' : 'border-amber-200 bg-amber-50/40'}">
+                        <div class="flex items-center space-x-3">
+                            <i class="fa-solid ${esAgotado ? 'fa-circle-xmark text-red-500' : 'fa-box-open text-amber-500'} text-lg"></i>
+                            <div>
+                                <p class="font-bold text-gray-900">${escaparHtml(titulo)}</p>
+                                <p class="text-xs text-gray-500">${escaparHtml(mensaje)}</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            ${etiquetaStock}
+                            <button
+                                type="button"
+                                onclick="marcarComoLeida('${escaparHtml(String(id))}', this)"
+                                class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-gray-700 border border-gray-300 hover:bg-gray-100 transition">
+                                <i class="fa-solid fa-check mr-1"></i> Marcar como leída
+                            </button>
+                            <a href="ConsultaProd.html" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-gray-900 text-white hover:bg-gray-800 transition">
+                                Reabastecer
+                            </a>
+                        </div>
+                    </div>
+
+                    `;
+                }).join('');
+            } catch (error){
+                console.error('Error al cargar notificaciones:',error);
+                subtitulo.textContent = 'No fue posible cargar las alertas de inventario.';
+                contenedor.innerHTML = `
+                    <div class="p-4 rounded-xl bg-red-50 text-red-600 text-sm border border-red-100">
+                    Error al consultar <code>/api/notificaciones</code>. Verifica la conexión con el servidor.
+                </div>
+                `;
+            }
+        }
+
+       async function marcarComoLeida(id, boton) {
+           const idNumerico = Number(id);
+           if (!Number.isInteger(idNumerico) || idNumerico <= 0) {
+               console.error('ID de notificación inválido:', id);
+               alert('No se encontró un ID válido para esta notificación.');
+               return;
+           }
+           const textoOriginal = boton.innerHTML;
+           boton.disabled = true;
+           boton.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i> Guardando...';
+
+           try {
+               const res = await fetch(`${NOTIFICACIONES_API_URL}/${encodeURIComponent(id)}/leida`, {
+                   method: 'PUT',
+                   headers: { 'Content-Type': 'application/json' },
+                   body: JSON.stringify({ leida: true })
+               });
+
+               if (!res.ok) throw new Error(`Error HTTP ${res.status}`);
+
+               // Recargar lista y contador del sidebar
+               await cargarAlertasInventario();
+           } catch (error) {
+               console.error('Error al marcar notificación como leída:', error);
+               boton.disabled = false;
+               boton.innerHTML = textoOriginal;
+               alert('No se pudo marcar la alerta como leída. Intenta de nuevo.');
+           }
+       }
+
     </script>
 </body>
 </html>
